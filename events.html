@@ -1,0 +1,1855 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Events</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ==========================================================
+   1. DESIGN TOKENS — change colors / fonts here
+   ========================================================== */
+      :root {
+        --ink: #12302b; /* deep forest teal (header, footer, dark sections) */
+        --ink-2: #1b4039; /* lighter teal for hovers */
+        --paper: #f8f6f2; /* soft ivory background */
+        --stone: #e9e4db; /* section tint */
+        --brass: #b08d57; /* accent / Book Now */
+        --brass-2: #c4a26c;
+        --text: #25302d;
+        --muted: #6b7773;
+        --serif: "Cormorant Garamond", Georgia, serif;
+        --sans: "Jost", system-ui, sans-serif;
+        --header-h: 76px;
+      }
+
+      /* ==========================================================
+   2. BASE / RESET
+   ========================================================== */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: var(--sans);
+        font-weight: 300;
+        color: var(--text);
+        background: var(--paper);
+        line-height: 1.7;
+        overflow-x: hidden;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      img[src=""] {
+        visibility: hidden;
+      } /* keeps boxes clean until you add photos */
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--serif);
+        font-weight: 500;
+        line-height: 1.1;
+        letter-spacing: 0.01em;
+      }
+      :focus-visible {
+        outline: 2px solid var(--brass);
+        outline-offset: 3px;
+      }
+      .wrap {
+        width: min(1180px, 92%);
+        margin-inline: auto;
+      }
+      section {
+        padding: 110px 0;
+      }
+
+      /* Photo box — square corners, never a circle. Aspect ratio is set per use. */
+      .ph {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #d8d1c3, #bfb7a6);
+      }
+
+      /* Buttons */
+      .btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 30px;
+        font-size: 0.8rem;
+        font-weight: 400;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        overflow: hidden;
+        isolation: isolate;
+        transition:
+          color 0.5s,
+          box-shadow 0.5s,
+          transform 0.5s;
+      }
+      .btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        transform: translateY(101%);
+        transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+      } /* fill sweeps up on hover */
+      .btn:hover::before {
+        transform: none;
+      }
+      .btn:hover {
+        transform: translateY(-3px);
+      }
+      .btn-gold {
+        background: var(--brass);
+        color: #fff;
+      }
+      .btn-gold::before {
+        background: var(--ink);
+      }
+      .btn-gold:hover {
+        box-shadow: 0 14px 30px rgba(176, 141, 87, 0.38);
+      }
+      header.scrolled .btn-gold::before {
+        background: #fff;
+      }
+      header.scrolled .btn-gold:hover {
+        color: var(--ink);
+      }
+      .btn-line {
+        border: 1px solid var(--ink);
+        color: var(--ink);
+      }
+      .btn-line::before {
+        background: var(--ink);
+      }
+      .btn-line:hover {
+        color: #fff;
+        box-shadow: 0 14px 30px rgba(18, 48, 43, 0.22);
+      }
+      .arr {
+        position: relative;
+        width: 24px;
+        height: 1px;
+        background: currentColor;
+        transition: width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+      } /* arrow that stretches on hover */
+      .arr::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: -3px;
+        width: 7px;
+        height: 7px;
+        border-top: 1px solid currentColor;
+        border-right: 1px solid currentColor;
+        transform: rotate(45deg);
+      }
+      .btn:hover .arr {
+        width: 42px;
+      }
+      .link {
+        position: relative;
+        font-size: 0.8rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        padding-bottom: 7px;
+      }
+      .link::before,
+      .link::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 1px;
+      }
+      .link::before {
+        background: rgba(176, 141, 87, 0.4);
+      }
+      .link::after {
+        background: var(--brass);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .link:hover::after {
+        transform: scaleX(1);
+      }
+      .progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: var(--brass-2);
+        transform: scaleX(0);
+        transform-origin: left;
+        z-index: 80;
+      } /* scroll progress line */
+
+      /* ==========================================================
+   3. HEADER + NAVIGATION
+   ========================================================== */
+      header {
+        position: fixed;
+        inset: 0 0 auto 0;
+        height: var(--header-h);
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        transition:
+          background 0.4s,
+          box-shadow 0.4s,
+          height 0.4s,
+          transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+        color: #fff;
+      }
+      header.scrolled {
+        background: var(--ink);
+        box-shadow: 0 6px 30px rgba(0, 0, 0, 0.18);
+        --header-h: 68px;
+        height: 68px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      /* Logo (far left) — put your logo image in the src, it sizes itself */
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--serif);
+        font-size: 1.7rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+      }
+      .logo .mark {
+        width: 40px;
+        height: 40px;
+        flex: none;
+        background: transparent;
+      }
+      .logo .mark img {
+        object-fit: contain;
+      }
+
+      /* Desktop navigation */
+      nav ul {
+        display: flex;
+        gap: 38px;
+        list-style: none;
+      }
+      @media (max-width: 1180px) {
+        nav ul {
+          gap: 20px;
+        }
+        nav a {
+          font-size: 0.78rem;
+          letter-spacing: 0.08em;
+        }
+      }
+      nav a {
+        font-size: 0.85rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        position: relative;
+        padding: 8px 0;
+        transition:
+          opacity 0.4s,
+          color 0.4s;
+      }
+      nav a::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        width: 0;
+        height: 1px;
+        background: var(--brass-2);
+        transform: translateX(-50%);
+        transition: width 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      nav a:hover::after,
+      nav a.active::after {
+        width: 100%;
+      }
+      nav a:hover {
+        color: var(--brass-2);
+      }
+      nav ul:hover a:not(:hover) {
+        opacity: 0.5;
+      } /* other links dim while hovering one */
+
+      /* Right side: Book Now + hamburger */
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .burger {
+        display: none;
+        width: 44px;
+        height: 44px;
+        background: none;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+      }
+      .burger span {
+        width: 20px;
+        height: 1.5px;
+        background: #fff;
+        transition: 0.3s;
+      }
+      .burger {
+        transition: 0.3s;
+      }
+      .burger:hover {
+        background: var(--brass);
+        border-color: var(--brass);
+      }
+      .burger span:nth-child(2) {
+        width: 12px;
+      }
+      .burger:hover span:nth-child(2) {
+        width: 20px;
+      }
+
+      /* Mobile drawer (slides in from the right) */
+      .drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100%;
+        width: min(320px, 82%);
+        background: var(--ink);
+        color: #fff;
+        z-index: 70;
+        padding: 90px 34px 40px;
+        transform: translateX(100%);
+        transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .drawer.open {
+        transform: none;
+      }
+      .drawer ul {
+        list-style: none;
+      }
+      .drawer li {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .drawer a {
+        display: block;
+        padding: 18px 0;
+        font-family: var(--serif);
+        font-size: 1.6rem;
+      }
+      .drawer .close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 44px;
+        height: 44px;
+        background: none;
+        border: 0;
+        color: #fff;
+        font-size: 2rem;
+        cursor: pointer;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        pointer-events: none;
+        transition: 0.4s;
+        z-index: 60;
+      }
+      .overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* ==========================================================
+   9. FOOTER
+   ========================================================== */
+      footer {
+        background: var(--ink);
+        color: rgba(255, 255, 255, 0.72);
+        padding: 80px 0 30px;
+        font-size: 0.92rem;
+      }
+      .fgrid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+        gap: 50px;
+        padding-bottom: 50px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      footer h4 {
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: 1.3rem;
+        color: #fff;
+        margin-bottom: 16px;
+      }
+      footer .logo {
+        color: #fff;
+        margin-bottom: 16px;
+      }
+      footer ul {
+        list-style: none;
+      }
+      footer li {
+        margin-bottom: 8px;
+      }
+      footer a {
+        transition:
+          color 0.3s,
+          padding-left 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      footer a:hover {
+        color: var(--brass-2);
+      }
+      footer li a:hover {
+        padding-left: 10px;
+      }
+      .copy {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 26px;
+        font-size: 0.82rem;
+      }
+
+      /* ==========================================================
+   10. SCROLL ANIMATION (elements fade up when they enter view)
+   ========================================================== */
+      .reveal {
+        opacity: 0;
+        transform: translateY(34px);
+        transition:
+          opacity 1s,
+          transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .reveal.in {
+        opacity: 1;
+        transform: none;
+      }
+      .d1 {
+        transition-delay: 0.15s;
+      }
+      .d2 {
+        transition-delay: 0.3s;
+      }
+      /* Photo wipe: image is uncovered from top to bottom while it settles */
+      .ph.wipe {
+        clip-path: inset(0 0 100% 0);
+        transition: clip-path 1.4s cubic-bezier(0.7, 0, 0.2, 1);
+      }
+      .ph.wipe.in {
+        clip-path: inset(0);
+      }
+      .ph.wipe img {
+        transform: scale(1.3);
+      }
+      .ph.wipe.in img {
+        transform: none;
+      }
+      /* Section headings get a brass line that draws itself */
+      .head h2::after {
+        content: "";
+        display: block;
+        width: 0;
+        height: 1px;
+        background: var(--brass);
+        margin: 22px auto 0;
+        transition: width 1.2s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .head.in h2::after {
+        width: 70px;
+      }
+      /* Drawer links slide in one after another */
+      .drawer li {
+        opacity: 0;
+        transform: translateX(30px);
+        transition:
+          opacity 0.6s,
+          transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .drawer.open li {
+        opacity: 1;
+        transform: none;
+        transition-delay: calc(0.2s + var(--i, 0) * 0.08s);
+      }
+
+      /* ==========================================================
+   11. RESPONSIVE
+   ========================================================== */
+      @media (max-width: 960px) {
+        nav {
+          display: none;
+        } /* desktop nav hidden — drawer takes over */
+        .burger {
+          display: flex;
+        }
+        section {
+          padding: 80px 0;
+        }
+        .fgrid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 520px) {
+        .logo {
+          font-size: 1.35rem;
+        }
+        .btn {
+          padding: 11px 18px;
+          font-size: 0.74rem;
+        }
+        .fgrid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+        .reveal {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* ==========================================================
+   ROOMS PAGE — banner
+   ========================================================== */
+      @keyframes zoom {
+        from {
+          transform: scale(1.16);
+        }
+        to {
+          transform: scale(1);
+        }
+      }
+      @keyframes up {
+        to {
+          transform: none;
+        }
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .btn-white {
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        color: #fff;
+      }
+      .btn-white::before {
+        background: #fff;
+      }
+      .btn-white:hover {
+        color: var(--ink);
+      }
+      .page-hero {
+        position: relative;
+        min-height: 62vh;
+        display: flex;
+        align-items: flex-end;
+        padding: 0;
+        color: #fff;
+        background: var(--ink);
+        overflow: hidden;
+      }
+      .page-hero .bg {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, #1b4039, #12302b);
+      }
+      .page-hero .bg img {
+        animation: zoom 22s ease-out both;
+      }
+      .page-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(
+            90deg,
+            rgba(10, 26, 23, 0.75),
+            rgba(10, 26, 23, 0.2) 70%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(10, 26, 23, 0.45),
+            transparent 35%,
+            rgba(10, 26, 23, 0.45)
+          );
+      }
+      .page-hero .wrap {
+        position: relative;
+        z-index: 2;
+        padding: 160px 0 70px;
+      }
+      .page-hero h1 {
+        font-size: clamp(2.6rem, 7.5vw, 6rem);
+        font-weight: 400;
+      }
+      .page-hero h1 .w {
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: top;
+        padding: 0 0.1em 0.14em;
+      }
+      .page-hero h1 .w i {
+        display: inline-block;
+        font-style: normal;
+        transform: translateY(115%);
+        animation: up 1.5s 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+      }
+      .page-hero p {
+        margin-top: 14px;
+        font-size: 1.15rem;
+        max-width: 34ch;
+        color: rgba(255, 255, 255, 0.85);
+        opacity: 0;
+        animation: fade 1.2s 1s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+      }
+
+      /* Closing band */
+      .band {
+        background: var(--ink);
+        color: #fff;
+        text-align: center;
+        padding: 100px 0;
+      }
+      .band h2 {
+        font-size: clamp(2rem, 4vw, 3rem);
+        margin-bottom: 14px;
+      }
+      .band p {
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 30px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .page-hero h1 .w i {
+          transform: none;
+        }
+        .page-hero p {
+          opacity: 1;
+        }
+      }
+
+      /* ==========================================================
+   EVENTS PAGE
+   ========================================================== */
+      button.btn {
+        cursor: pointer;
+        font-family: var(--sans);
+      }
+      button.btn-gold {
+        border: 0;
+      }
+      .head {
+        text-align: center;
+        margin-bottom: 60px;
+      }
+      .head h2 {
+        font-size: clamp(2.1rem, 4vw, 3.2rem);
+      }
+      .head p {
+        color: var(--muted);
+        margin-top: 10px;
+      }
+      .tint {
+        background: var(--stone);
+      }
+      .page-hero .hbtn {
+        margin-top: 30px;
+        opacity: 0;
+        animation: fade 1.2s 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+      }
+
+      /* Filter tabs (sticky) */
+      .tabs {
+        position: sticky;
+        top: 68px;
+        z-index: 40;
+        background: var(--paper);
+        border-bottom: 1px solid rgba(18, 48, 43, 0.12);
+      }
+      .tabs .wrap {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .tabs .wrap::-webkit-scrollbar {
+        display: none;
+      }
+      .tabs button {
+        position: relative;
+        flex: none;
+        padding: 18px 22px;
+        background: none;
+        border: 0;
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.78rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        transition: color 0.4s;
+      }
+      .tabs button::after {
+        content: "";
+        position: absolute;
+        left: 22px;
+        right: 22px;
+        bottom: 0;
+        height: 2px;
+        background: var(--brass);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .tabs button:hover,
+      .tabs button.on {
+        color: var(--ink);
+      }
+      .tabs button:hover::after,
+      .tabs button.on::after {
+        transform: scaleX(1);
+      }
+
+      /* Event sections */
+      .ev,
+      #events {
+        scroll-margin-top: 120px;
+      }
+      .ev.off {
+        display: none;
+      }
+      .ev.pop {
+        animation: fade 0.9s both;
+      }
+      .evgrid {
+        display: grid;
+        grid-template-columns: 1fr 1.3fr;
+        gap: 70px;
+        align-items: center;
+      }
+      .evgrid.flip .evinfo {
+        order: 2;
+      }
+      .evinfo h2 {
+        font-size: clamp(2.2rem, 4vw, 3.3rem);
+        margin-bottom: 16px;
+      }
+      .evinfo > p {
+        color: var(--muted);
+        max-width: 42ch;
+      }
+      .facts {
+        list-style: none;
+        margin: 26px 0 32px;
+        border-top: 1px solid rgba(18, 48, 43, 0.16);
+      }
+      .facts li {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(18, 48, 43, 0.1);
+        font-size: 0.95rem;
+        transition: padding 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .facts li:hover {
+        padding-left: 12px;
+      }
+      .facts li span:last-child {
+        font-family: var(--serif);
+        font-size: 1.15rem;
+        color: var(--ink);
+        text-align: right;
+      }
+
+      /* 4-photo mosaic */
+      .mosaic {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: 1fr 1fr;
+        gap: 12px;
+        aspect-ratio: 4/3;
+        min-width: 0;
+      }
+      .mosaic .ph {
+        cursor: zoom-in;
+      }
+      .mosaic .ph:nth-child(1) {
+        grid-row: 1/3;
+      }
+      .mosaic .ph:nth-child(4) {
+        grid-column: 2/4;
+      }
+      .mosaic .ph.wipe {
+        transition:
+          clip-path 1.4s cubic-bezier(0.7, 0, 0.2, 1),
+          opacity 0.5s;
+      }
+      .mosaic .ph:nth-child(2).wipe {
+        transition-delay: 0.12s, 0s;
+      }
+      .mosaic .ph:nth-child(3).wipe {
+        transition-delay: 0.24s, 0s;
+      }
+      .mosaic .ph:nth-child(4).wipe {
+        transition-delay: 0.36s, 0s;
+      }
+      .mosaic .ph::before {
+        content: "Photo " attr(data-n);
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-family: var(--serif);
+        font-size: 1.3rem;
+        color: rgba(18, 48, 43, 0.35);
+      }
+      .mosaic .ph img {
+        position: relative;
+        z-index: 1;
+        transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .mosaic .ph:hover img {
+        transform: scale(1.1);
+      }
+      .mosaic:hover .ph:not(:hover) {
+        opacity: 0.55;
+      }
+      .mosaic .ph::after {
+        content: "+";
+        position: absolute;
+        z-index: 2;
+        left: 50%;
+        top: 50%;
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border: 1px solid #fff;
+        color: #fff;
+        font-size: 1.5rem;
+        font-weight: 200;
+        background: rgba(18, 48, 43, 0.35);
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.7);
+        transition: 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .mosaic .ph:hover::after {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+      }
+
+      /* How it works */
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+      }
+      .step {
+        padding: 34px 30px;
+        border: 1px solid rgba(18, 48, 43, 0.14);
+        transition:
+          transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+          border-color 0.5s,
+          box-shadow 0.6s;
+      }
+      .step:hover {
+        transform: translateY(-8px);
+        border-color: var(--brass);
+        box-shadow: 0 20px 40px rgba(18, 48, 43, 0.08);
+      }
+      .step b {
+        display: block;
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: 3rem;
+        line-height: 1;
+        color: var(--brass);
+        margin-bottom: 14px;
+      }
+      .step h3 {
+        font-size: 1.7rem;
+        margin-bottom: 6px;
+      }
+      .step p {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      /* Lightbox */
+      .lb {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        display: grid;
+        place-content: center;
+        background: rgba(10, 26, 23, 0.94);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s;
+      }
+      .lb.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .lb-stage {
+        position: relative;
+        width: min(1000px, 90vw);
+        aspect-ratio: 3/2;
+        background: linear-gradient(135deg, #2a4f47, #1b3b35);
+        transform: scale(0.96);
+        transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .lb.open .lb-stage {
+        transform: none;
+      }
+      .lb-stage::before {
+        content: "Photo";
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-family: var(--serif);
+        font-size: 1.6rem;
+        color: rgba(255, 255, 255, 0.35);
+      }
+      .lb-stage img {
+        position: relative;
+        z-index: 1;
+      }
+      .lb-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        color: #fff;
+        font-size: 0.8rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .lb-btns {
+        display: flex;
+        gap: 2px;
+      }
+      .lb-btns button,
+      .lb-x {
+        width: 52px;
+        height: 52px;
+        border: 0;
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition: background 0.4s;
+      }
+      .lb-btns button:hover,
+      .lb-x:hover {
+        background: var(--brass);
+      }
+      .lb-btns .prev .arr {
+        transform: scaleX(-1);
+      }
+      .lb-x {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+        font-size: 1.8rem;
+      }
+
+      /* Booking modal */
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 95;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: rgba(10, 26, 23, 0.7);
+        overflow: auto;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s;
+      }
+      .modal.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .mcard {
+        position: relative;
+        width: min(580px, 100%);
+        max-height: 100%;
+        overflow: auto;
+        background: var(--paper);
+        padding: 46px 40px;
+        transform: translateY(30px);
+        transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .modal.open .mcard {
+        transform: none;
+      }
+      .mcard h2 {
+        font-size: 2.4rem;
+        margin-bottom: 6px;
+      }
+      .mcard .sub {
+        color: var(--muted);
+        margin-bottom: 26px;
+      }
+      .mclose {
+        position: absolute;
+        top: 10px;
+        right: 14px;
+        background: none;
+        border: 0;
+        font-size: 2rem;
+        line-height: 1;
+        color: var(--ink);
+        cursor: pointer;
+        transition: color 0.3s;
+      }
+      .mclose:hover {
+        color: var(--brass);
+      }
+      .row2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .fld {
+        display: block;
+        margin-bottom: 14px;
+      }
+      .fld span {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .fld input,
+      .fld select,
+      .fld textarea {
+        width: 100%;
+        padding: 13px 14px;
+        font: inherit;
+        font-size: 0.95rem;
+        color: var(--text);
+        background: #fff;
+        border: 1px solid rgba(18, 48, 43, 0.22);
+        border-radius: 0;
+        transition:
+          border-color 0.3s,
+          box-shadow 0.3s;
+      }
+      .fld input:focus,
+      .fld select:focus,
+      .fld textarea:focus {
+        outline: none;
+        border-color: var(--brass);
+        box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.18);
+      }
+      .mcard form .btn {
+        margin-top: 8px;
+        width: 100%;
+        justify-content: center;
+      }
+      .thanks {
+        display: none;
+        text-align: center;
+        padding: 30px 0 10px;
+      }
+      .thanks h3 {
+        font-size: 2rem;
+        margin-bottom: 8px;
+      }
+      .thanks p {
+        color: var(--muted);
+      }
+      .mcard.sent form,
+      .mcard.sent .sub,
+      .mcard.sent > h2 {
+        display: none;
+      }
+      .mcard.sent .thanks {
+        display: block;
+      }
+
+      @media (max-width: 1180px) {
+        .evgrid {
+          gap: 44px;
+        }
+      }
+      @media (max-width: 960px) {
+        .evgrid {
+          grid-template-columns: 1fr;
+          gap: 40px;
+        }
+        .evgrid.flip .evinfo {
+          order: 0;
+        }
+        .steps {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 520px) {
+        .row2 {
+          grid-template-columns: 1fr;
+        }
+        .mcard {
+          padding: 40px 24px;
+        }
+        .mosaic {
+          gap: 8px;
+        }
+        .lb-btns button,
+        .lb-x {
+          width: 46px;
+          height: 46px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .page-hero .hbtn {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress" id="bar"></div>
+    <!-- scroll progress line -->
+
+    <!-- ================= HEADER ================= -->
+    <header id="top">
+      <div class="wrap bar">
+        <!-- Logo + hotel name (far left) -->
+        <a href="index.html" class="logo">
+          <span class="mark ph"
+            ><img
+              src="/Atimonan Grace Resort Badge.png"
+              alt="Grace Resort logo"
+          /></span>
+          <!-- ADD LOGO HERE -->
+          Grace Resort
+        </a>
+
+        <!-- Desktop navigation (each link is its own page) -->
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="rooms.html">Rooms</a></li>
+            <li><a href="accommodation.html">Accommodation</a></li>
+            <li><a href="pool.html">Pool</a></li>
+            <li><a href="events.html" class="active">Events</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="location.html">Location</a></li>
+          </ul>
+        </nav>
+
+        <!-- Right side: Book Now (+ hamburger on mobile) -->
+        <div class="actions">
+          <a href="#" class="btn btn-gold">Book Now</a>
+          <button class="burger" id="openMenu" aria-label="Open menu">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= MOBILE DRAWER ================= -->
+    <div class="overlay" id="overlay"></div>
+    <aside class="drawer" id="drawer" aria-label="Mobile menu">
+      <button class="close" id="closeMenu" aria-label="Close menu">
+        &times;
+      </button>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="rooms.html">Rooms</a></li>
+        <li><a href="accommodation.html">Accommodation</a></li>
+        <li><a href="pool.html">Pool</a></li>
+        <li><a href="events.html">Events</a></li>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="location.html">Location</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <!-- ================= PAGE BANNER ================= -->
+      <section class="page-hero">
+        <div class="bg">
+          <img
+            src="/events/Legends Lunch at Grand Hyatt.jpg"
+            alt="Events banner"
+          />
+        </div>
+        <!-- ADD IMAGE: banner photo (celebration setup) -->
+        <div class="wrap">
+          <h1>
+            <span class="w"><i>Events</i></span>
+          </h1>
+          <p>Celebrations, gatherings and meetings, hosted with care.</p>
+          <div class="hbtn">
+            <button class="btn btn-gold" data-book="">Book an Event</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FILTER TABS (sticky) ================= -->
+      <div class="tabs" role="tablist" aria-label="Event types">
+        <div class="wrap">
+          <button class="on" data-f="all">All</button
+          ><button data-f="birthday">Birthday</button
+          ><button data-f="wedding">Wedding</button
+          ><button data-f="anniversary">Anniversary</button
+          ><button data-f="meetings">Meetings</button
+          ><button data-f="reunion">Reunion</button>
+        </div>
+      </div>
+
+      <!-- ================= EVENTS ================= -->
+      <div id="events">
+        <!-- ================= BIRTHDAY CELEBRATION ================= -->
+        <section class="ev" id="birthday" data-type="birthday">
+          <div class="wrap evgrid">
+            <div class="evinfo reveal">
+              <h2>Birthday Celebration</h2>
+              <p>Candles, cake and a room that feels like yours.</p>
+              <ul class="facts">
+                <li><span>Guests</span><span>10 to 60</span></li>
+                <li>
+                  <span>Setting</span><span>Lounge, garden or restaurant</span>
+                </li>
+                <li>
+                  <span>Includes</span><span>Styling, cake table, sound</span>
+                </li>
+              </ul>
+              <button class="btn btn-line" data-book="birthday">
+                Inquire Now <i class="arr"></i>
+              </button>
+            </div>
+            <!-- 4 photos (click to enlarge) -->
+            <div class="mosaic" data-title="Birthday Celebration">
+              <div class="ph" data-n="1">
+                <img
+                  src="/events/919578817690865749.jpg"
+                  alt="Birthday Celebration photo 1"
+                />
+              </div>
+              <!-- ADD IMAGE: Birthday Celebration photo 1 -->
+              <div class="ph" data-n="2">
+                <img
+                  src="/events/Best birthday celebration places in Chennai.jpg"
+                  alt="Birthday Celebration photo 2"
+                />
+              </div>
+              <!-- ADD IMAGE: Birthday Celebration photo 2 -->
+              <div class="ph" data-n="3">
+                <img
+                  src="/events/Birthday decor 🎊.jpg"
+                  alt="Birthday Celebration photo 3"
+                />
+              </div>
+              <!-- ADD IMAGE: Birthday Celebration photo 3 -->
+              <div class="ph" data-n="4">
+                <img
+                  src="/events/Private Estate _ Jackson’s 80th Birthday — Details___.jpg"
+                  alt="Birthday Celebration photo 4"
+                />
+              </div>
+              <!-- ADD IMAGE: Birthday Celebration photo 4 -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= WEDDING CELEBRATION ================= -->
+        <section class="ev tint" id="wedding" data-type="wedding">
+          <div class="wrap evgrid flip">
+            <div class="evinfo reveal">
+              <h2>Wedding Celebration</h2>
+              <p>From the first look to the last dance, all in one place.</p>
+              <ul class="facts">
+                <li><span>Guests</span><span>Up to 150</span></li>
+                <li><span>Setting</span><span>Ceremony and reception</span></li>
+                <li>
+                  <span>Includes</span><span>Bridal suite, coordinator</span>
+                </li>
+              </ul>
+              <button class="btn btn-line" data-book="wedding">
+                Inquire Now <i class="arr"></i>
+              </button>
+            </div>
+            <!-- 4 photos (click to enlarge) -->
+            <div class="mosaic" data-title="Wedding Celebration">
+              <div class="ph" data-n="1">
+                <img
+                  src="/events/Romantic Wedding Themes • 2025 Planning Guide.jpg"
+                  alt="Wedding Celebration photo 1"
+                />
+              </div>
+              <!-- ADD IMAGE: Wedding Celebration photo 1 -->
+              <div class="ph" data-n="2">
+                <img
+                  src="/events/Decoração para Casamento em 2025.jpg"
+                  alt="Wedding Celebration photo 2"
+                />
+              </div>
+              <!-- ADD IMAGE: Wedding Celebration photo 2 -->
+              <div class="ph" data-n="3">
+                <img
+                  src="/events/830562356324586890.jpg"
+                  alt="Wedding Celebration photo 3"
+                />
+              </div>
+              <!-- ADD IMAGE: Wedding Celebration photo 3 -->
+              <div class="ph" data-n="4">
+                <img
+                  src="/events/Elegant Luxury Garden Wedding Reception at Sunset.jpg"
+                  alt="Wedding Celebration photo 4"
+                />
+              </div>
+              <!-- ADD IMAGE: Wedding Celebration photo 4 -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= ANNIVERSARY CELEBRATION ================= -->
+        <section class="ev" id="anniversary" data-type="anniversary">
+          <div class="wrap evgrid">
+            <div class="evinfo reveal">
+              <h2>Anniversary Celebration</h2>
+              <p>An intimate evening for the years you have shared.</p>
+              <ul class="facts">
+                <li><span>Guests</span><span>2 to 40</span></li>
+                <li>
+                  <span>Setting</span><span>Candlelit dinner or terrace</span>
+                </li>
+                <li><span>Includes</span><span>Flowers, set menu</span></li>
+              </ul>
+              <button class="btn btn-line" data-book="anniversary">
+                Inquire Now <i class="arr"></i>
+              </button>
+            </div>
+            <!-- 4 photos (click to enlarge) -->
+            <div class="mosaic" data-title="Anniversary Celebration">
+              <div class="ph" data-n="1">
+                <img
+                  src="/events/1053983119065631902.jpg"
+                  alt="Anniversary Celebration photo 1"
+                />
+              </div>
+              <!-- ADD IMAGE: Anniversary Celebration photo 1 -->
+              <div class="ph" data-n="2">
+                <img
+                  src="/events/Romantic Anniversary Celebration.jpg"
+                  alt="Anniversary Celebration photo 2"
+                />
+              </div>
+              <!-- ADD IMAGE: Anniversary Celebration photo 2 -->
+              <div class="ph" data-n="3">
+                <img
+                  src="/events/Anniversary back drop decoration.jpg"
+                  alt="Anniversary Celebration photo 3"
+                />
+              </div>
+              <!-- ADD IMAGE: Anniversary Celebration photo 3 -->
+              <div class="ph" data-n="4">
+                <img
+                  src="/events/How Many People Should Be Invited to an___.jpg"
+                  alt="Anniversary Celebration photo 4"
+                />
+              </div>
+              <!-- ADD IMAGE: Anniversary Celebration photo 4 -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= MEETINGS ================= -->
+        <section class="ev tint" id="meetings" data-type="meetings">
+          <div class="wrap evgrid flip">
+            <div class="evinfo reveal">
+              <h2>Meetings</h2>
+              <p>
+                Rooms that keep teams focused, with service that keeps them fed.
+              </p>
+              <ul class="facts">
+                <li><span>Guests</span><span>5 to 80</span></li>
+                <li><span>Setting</span><span>Boardroom or theatre</span></li>
+                <li>
+                  <span>Includes</span><span>Screen, Wi-Fi, coffee breaks</span>
+                </li>
+              </ul>
+              <button class="btn btn-line" data-book="meetings">
+                Inquire Now <i class="arr"></i>
+              </button>
+            </div>
+            <!-- 4 photos (click to enlarge) -->
+            <div class="mosaic" data-title="Meetings">
+              <div class="ph" data-n="1">
+                <img
+                  src="/events/1126462925576887046.jpg"
+                  alt="Meetings photo 1"
+                />
+              </div>
+              <!-- ADD IMAGE: Meetings photo 1 -->
+              <div class="ph" data-n="2">
+                <img
+                  src="/events/Discover why Indeed’s résumé builder topped our….jpg"
+                  alt="Meetings photo 2"
+                />
+              </div>
+              <!-- ADD IMAGE: Meetings photo 2 -->
+              <div class="ph" data-n="3">
+                <img
+                  src="/events/Chic Boutique Event Venue in Washington DC.jpg"
+                  alt="Meetings photo 3"
+                />
+              </div>
+              <!-- ADD IMAGE: Meetings photo 3 -->
+              <div class="ph" data-n="4">
+                <img
+                  src="/events/992903049117676841.jpg"
+                  alt="Meetings photo 4"
+                />
+              </div>
+              <!-- ADD IMAGE: Meetings photo 4 -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= REUNION ================= -->
+        <section class="ev" id="reunion" data-type="reunion">
+          <div class="wrap evgrid">
+            <div class="evinfo reveal">
+              <h2>Reunion</h2>
+              <p>Bring everyone back together while we take care of hosting.</p>
+              <ul class="facts">
+                <li><span>Guests</span><span>20 to 120</span></li>
+                <li><span>Setting</span><span>Restaurant or garden</span></li>
+                <li>
+                  <span>Includes</span><span>Buffet, group room rate</span>
+                </li>
+              </ul>
+              <button class="btn btn-line" data-book="reunion">
+                Inquire Now <i class="arr"></i>
+              </button>
+            </div>
+            <!-- 4 photos (click to enlarge) -->
+            <div class="mosaic" data-title="Reunion">
+              <div class="ph" data-n="1">
+                <img
+                  src="/events/378513543683733531.jpg"
+                  alt="Reunion photo 1"
+                />
+              </div>
+              <!-- ADD IMAGE: Reunion photo 1 -->
+              <div class="ph" data-n="2">
+                <img
+                  src="/events/1107463364637611952.jpg"
+                  alt="Reunion photo 2"
+                />
+              </div>
+              <!-- ADD IMAGE: Reunion photo 2 -->
+              <div class="ph" data-n="3">
+                <img
+                  src="/events/671177150723986325.jpg"
+                  alt="Reunion photo 3"
+                />
+              </div>
+              <!-- ADD IMAGE: Reunion photo 3 -->
+              <div class="ph" data-n="4">
+                <img
+                  src="/events/Gold and Grey Hotel Van Zandt Wedding in Austin, Texas _ Junebug Weddings.jpg"
+                  alt="Reunion photo 4"
+                />
+              </div>
+              <!-- ADD IMAGE: Reunion photo 4 -->
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= HOW IT WORKS ================= -->
+      <section>
+        <div class="wrap">
+          <div class="head reveal">
+            <h2>Planning made simple</h2>
+            <p>Three steps from idea to celebration.</p>
+          </div>
+          <div class="steps">
+            <div class="step reveal">
+              <b>01</b>
+              <h3>Tell us</h3>
+              <p>Share the date, the guest count and what you have in mind.</p>
+            </div>
+            <div class="step reveal d1">
+              <b>02</b>
+              <h3>We plan</h3>
+              <p>
+                We prepare a layout, menu and quote, and adjust until it feels
+                right.
+              </p>
+            </div>
+            <div class="step reveal d2">
+              <b>03</b>
+              <h3>You celebrate</h3>
+              <p>Arrive, enjoy, and leave the rest to our team.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CLOSING BAND ================= -->
+      <section class="band">
+        <div class="wrap reveal">
+          <h2>Planning something special?</h2>
+          <p>Send us your date and we will reply within one business day.</p>
+          <button class="btn btn-gold" data-book="">Book an Event</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer>
+      <div class="wrap">
+        <div class="fgrid">
+          <div>
+            <a href="index.html" class="logo"
+              ><span class="mark ph"
+                ><img
+                  src="/Atimonan Grace Resort Badge.png"
+                  alt="Grace Resort logo" /></span
+              >Grace Resort</a
+            >
+            <!-- ADD LOGO HERE -->
+            <p>Rest, composed.</p>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <ul>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="rooms.html">Rooms</a></li>
+              <li><a href="accommodation.html">Accommodation</a></li>
+              <li><a href="pool.html">Pool</a></li>
+              <li><a href="events.html">Events</a></li>
+              <li><a href="about.html">About Us</a></li>
+              <li><a href="location.html">Location</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <ul>
+              <li>Your street address</li>
+              <li>Your city, country</li>
+              <li><a href="tel:">+00 000 000 0000</a></li>
+              <li><a href="mailto:">hello@graceresort.com</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Follow</h4>
+            <ul>
+              <li><a href="#">Facebook</a></li>
+              <li><a href="#">Instagram</a></li>
+              <li><a href="#">Tripadvisor</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="copy">
+          <span>&copy; 2026 Grace Resort. All rights reserved.</span>
+          <span
+            ><a href="#">Policy</a> &nbsp;|&nbsp; <a href="#">Terms</a></span
+          >
+        </div>
+      </div>
+    </footer>
+
+    <!-- ================= LIGHTBOX ================= -->
+    <div class="lb" id="lb" aria-label="Photo viewer">
+      <button class="lb-x" aria-label="Close">&times;</button>
+      <div>
+        <div class="lb-stage"><img src="" alt="" /></div>
+        <div class="lb-bar">
+          <span id="lbCap"></span>
+          <div class="lb-btns">
+            <button class="prev" aria-label="Previous photo">
+              <i class="arr"></i>
+            </button>
+            <button class="next" aria-label="Next photo">
+              <i class="arr"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= EVENT BOOKING MODAL ================= -->
+    <div class="modal" id="modal" aria-label="Book an event">
+      <div class="mcard">
+        <button class="mclose" aria-label="Close">&times;</button>
+        <h2>Book an Event</h2>
+        <p class="sub">Tell us a little and we will get back to you.</p>
+        <form>
+          <label class="fld"
+            ><span>Event type</span
+            ><select name="type" required>
+              <option value="">Choose event type</option>
+              <option value="birthday">Birthday Celebration</option>
+              <option value="wedding">Wedding Celebration</option>
+              <option value="anniversary">Anniversary Celebration</option>
+              <option value="meetings">Meetings</option>
+              <option value="reunion">Reunion</option>
+            </select></label
+          >
+          <div class="row2">
+            <label class="fld"
+              ><span>Date</span><input type="date" name="date" required
+            /></label>
+            <label class="fld"
+              ><span>Guests</span
+              ><input
+                type="number"
+                name="guests"
+                min="1"
+                placeholder="Number of guests"
+                required
+            /></label>
+          </div>
+          <div class="row2">
+            <label class="fld"
+              ><span>Name</span
+              ><input type="text" name="name" placeholder="Your name" required
+            /></label>
+            <label class="fld"
+              ><span>Phone or email</span
+              ><input
+                type="text"
+                name="contact"
+                placeholder="How can we reach you?"
+                required
+            /></label>
+          </div>
+          <label class="fld"
+            ><span>Notes</span
+            ><textarea
+              name="notes"
+              rows="3"
+              placeholder="Anything we should know?"
+            ></textarea>
+          </label>
+          <button type="submit" class="btn btn-gold">Send Inquiry</button>
+        </form>
+        <div class="thanks">
+          <h3>Thank you.</h3>
+          <p>Your inquiry is in. We will reply within one business day.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SCRIPTS ================= -->
+    <script>
+      // Header turns solid after scrolling + scroll progress line
+      const header = document.querySelector("header"),
+        bar = document.getElementById("bar");
+      const onScroll = () => {
+        const y = scrollY,
+          max = document.documentElement.scrollHeight - innerHeight;
+        header.classList.toggle("scrolled", y > 40);
+        bar.style.transform = "scaleX(" + (max > 0 ? y / max : 0) + ")";
+      };
+      onScroll();
+      addEventListener("scroll", onScroll, { passive: true });
+
+      // Mobile drawer open / close
+      const drawer = document.getElementById("drawer"),
+        overlay = document.getElementById("overlay");
+      const toggle = (open) => {
+        drawer.classList.toggle("open", open);
+        overlay.classList.toggle("show", open);
+      };
+      document.getElementById("openMenu").onclick = () => toggle(true);
+      document.getElementById("closeMenu").onclick = () => toggle(false);
+      overlay.onclick = () => toggle(false);
+      drawer
+        .querySelectorAll("a")
+        .forEach((a) => (a.onclick = () => toggle(false)));
+      drawer
+        .querySelectorAll("li")
+        .forEach((li, i) => li.style.setProperty("--i", i));
+
+      // Scroll animation: reveal elements as they enter the screen
+      const io = new IntersectionObserver(
+        (es) =>
+          es.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("in");
+              io.unobserve(e.target);
+            }
+          }),
+        { threshold: 0.15 },
+      );
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+      // Photo wipe trigger: watch the photo's parent (the photo itself is clipped, so it can't report when it is on screen)
+      const wipeIO = new IntersectionObserver(
+        (es) =>
+          es.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target
+                .querySelectorAll(":scope > .wipe")
+                .forEach((p) => p.classList.add("in"));
+              wipeIO.unobserve(e.target);
+            }
+          }),
+        { threshold: 0.15 },
+      );
+      document.querySelectorAll(".mosaic .ph").forEach((el) => {
+        el.classList.add("wipe");
+        wipeIO.observe(el.parentElement);
+      });
+
+      // Filter tabs: show one event type or all of them
+      const tabs = document.querySelectorAll(".tabs button"),
+        evs = document.querySelectorAll(".ev");
+      tabs.forEach(
+        (b) =>
+          (b.onclick = () => {
+            tabs.forEach((x) => x.classList.toggle("on", x === b));
+            evs.forEach((s) => {
+              const show =
+                b.dataset.f === "all" || s.dataset.type === b.dataset.f;
+              s.classList.toggle("off", !show);
+              if (show) {
+                s.classList.remove("pop");
+                void s.offsetWidth;
+                s.classList.add("pop");
+              }
+            });
+            document
+              .getElementById("events")
+              .scrollIntoView({ behavior: "smooth" });
+          }),
+      );
+
+      // Lightbox: click a photo to enlarge it, then browse that event's 4 photos
+      const lb = document.getElementById("lb"),
+        lbImg = lb.querySelector("img"),
+        lbCap = document.getElementById("lbCap");
+      let set = [],
+        cur = 0,
+        title = "";
+      const show = (i) => {
+        cur = (i + set.length) % set.length;
+        lbImg.src = set[cur].getAttribute("src") || "";
+        lbImg.alt = set[cur].alt;
+        lbCap.textContent = title + "  " + (cur + 1) + " / " + set.length;
+      };
+      const closeLb = () => lb.classList.remove("open");
+      document.querySelectorAll(".mosaic").forEach((m) =>
+        m.querySelectorAll(".ph").forEach(
+          (ph, i) =>
+            (ph.onclick = () => {
+              set = [...m.querySelectorAll("img")];
+              title = m.dataset.title;
+              show(i);
+              lb.classList.add("open");
+            }),
+        ),
+      );
+      lb.querySelector(".next").onclick = () => show(cur + 1);
+      lb.querySelector(".prev").onclick = () => show(cur - 1);
+      lb.querySelector(".lb-x").onclick = closeLb;
+      lb.onclick = (e) => {
+        if (e.target === lb) closeLb();
+      };
+
+      // Event booking modal
+      const modal = document.getElementById("modal"),
+        card = modal.querySelector(".mcard"),
+        form = modal.querySelector("form");
+      const openModal = (type) => {
+        card.classList.remove("sent");
+        form.type.value = type || "";
+        modal.classList.add("open");
+        document.body.style.overflow = "hidden";
+      };
+      const closeModal = () => {
+        modal.classList.remove("open");
+        document.body.style.overflow = "";
+      };
+      document
+        .querySelectorAll("[data-book]")
+        .forEach((b) => (b.onclick = () => openModal(b.dataset.book)));
+      modal.querySelector(".mclose").onclick = closeModal;
+      modal.onclick = (e) => {
+        if (e.target === modal) closeModal();
+      };
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        card.classList.add("sent");
+        form.reset();
+      }; // TODO: connect this to your email or booking system
+
+      // Keyboard: Esc closes things, arrows browse the lightbox
+      addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          toggle(false);
+          closeLb();
+          closeModal();
+        }
+        if (lb.classList.contains("open")) {
+          if (e.key === "ArrowRight") show(cur + 1);
+          if (e.key === "ArrowLeft") show(cur - 1);
+        }
+      });
+    </script>
+  </body>
+</html>

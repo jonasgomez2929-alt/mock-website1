@@ -1,0 +1,2149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About Us — Grace Resort Hotel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ==========================================================
+   1. DESIGN TOKENS — change colors / fonts here
+   ========================================================== */
+      :root {
+        --ink: #12302b; /* deep forest teal (header, footer, dark sections) */
+        --ink-2: #1b4039; /* lighter teal for hovers */
+        --paper: #f8f6f2; /* soft ivory background */
+        --stone: #e9e4db; /* section tint */
+        --brass: #b08d57; /* accent / Book Now */
+        --brass-2: #c4a26c;
+        --text: #25302d;
+        --muted: #6b7773;
+        --serif: "Cormorant Garamond", Georgia, serif;
+        --sans: "Jost", system-ui, sans-serif;
+        --header-h: 76px;
+      }
+
+      /* ==========================================================
+   2. BASE / RESET
+   ========================================================== */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: var(--sans);
+        font-weight: 300;
+        color: var(--text);
+        background: var(--paper);
+        line-height: 1.7;
+        overflow-x: hidden;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      img[src=""] {
+        visibility: hidden;
+      } /* keeps boxes clean until you add photos */
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--serif);
+        font-weight: 500;
+        line-height: 1.1;
+        letter-spacing: 0.01em;
+      }
+      :focus-visible {
+        outline: 2px solid var(--brass);
+        outline-offset: 3px;
+      }
+      .wrap {
+        width: min(1180px, 92%);
+        margin-inline: auto;
+      }
+      section {
+        padding: 110px 0;
+      }
+
+      /* Photo box — square corners, never a circle. Aspect ratio is set per use. */
+      .ph {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #d8d1c3, #bfb7a6);
+      }
+
+      /* Buttons */
+      .btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 30px;
+        font-size: 0.8rem;
+        font-weight: 400;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        overflow: hidden;
+        isolation: isolate;
+        transition:
+          color 0.5s,
+          box-shadow 0.5s,
+          transform 0.5s;
+      }
+      .btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        transform: translateY(101%);
+        transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+      } /* fill sweeps up on hover */
+      .btn:hover::before {
+        transform: none;
+      }
+      .btn:hover {
+        transform: translateY(-3px);
+      }
+      .btn-gold {
+        background: var(--brass);
+        color: #fff;
+      }
+      .btn-gold::before {
+        background: var(--ink);
+      }
+      .btn-gold:hover {
+        box-shadow: 0 14px 30px rgba(176, 141, 87, 0.38);
+      }
+      header.scrolled .btn-gold::before {
+        background: #fff;
+      }
+      header.scrolled .btn-gold:hover {
+        color: var(--ink);
+      }
+      .btn-line {
+        border: 1px solid var(--ink);
+        color: var(--ink);
+      }
+      .btn-line::before {
+        background: var(--ink);
+      }
+      .btn-line:hover {
+        color: #fff;
+        box-shadow: 0 14px 30px rgba(18, 48, 43, 0.22);
+      }
+      .arr {
+        position: relative;
+        width: 24px;
+        height: 1px;
+        background: currentColor;
+        transition: width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+      } /* arrow that stretches on hover */
+      .arr::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: -3px;
+        width: 7px;
+        height: 7px;
+        border-top: 1px solid currentColor;
+        border-right: 1px solid currentColor;
+        transform: rotate(45deg);
+      }
+      .btn:hover .arr {
+        width: 42px;
+      }
+      .link {
+        position: relative;
+        font-size: 0.8rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        padding-bottom: 7px;
+      }
+      .link::before,
+      .link::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 1px;
+      }
+      .link::before {
+        background: rgba(176, 141, 87, 0.4);
+      }
+      .link::after {
+        background: var(--brass);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .link:hover::after {
+        transform: scaleX(1);
+      }
+      .progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: var(--brass-2);
+        transform: scaleX(0);
+        transform-origin: left;
+        z-index: 80;
+      } /* scroll progress line */
+
+      /* ==========================================================
+   3. HEADER + NAVIGATION
+   ========================================================== */
+      header {
+        position: fixed;
+        inset: 0 0 auto 0;
+        height: var(--header-h);
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        transition:
+          background 0.4s,
+          box-shadow 0.4s,
+          height 0.4s,
+          transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+        color: #fff;
+      }
+      header.scrolled {
+        background: var(--ink);
+        box-shadow: 0 6px 30px rgba(0, 0, 0, 0.18);
+        --header-h: 68px;
+        height: 68px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      /* Logo (far left) — put your logo image in the src, it sizes itself */
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--serif);
+        font-size: 1.7rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+      }
+      .logo .mark {
+        width: 40px;
+        height: 40px;
+        flex: none;
+        background: transparent;
+      }
+      .logo .mark img {
+        object-fit: contain;
+      }
+
+      /* Desktop navigation */
+      nav ul {
+        display: flex;
+        gap: 38px;
+        list-style: none;
+      }
+      @media (max-width: 1180px) {
+        nav ul {
+          gap: 20px;
+        }
+        nav a {
+          font-size: 0.78rem;
+          letter-spacing: 0.08em;
+        }
+      }
+      nav a {
+        font-size: 0.85rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        position: relative;
+        padding: 8px 0;
+        transition:
+          opacity 0.4s,
+          color 0.4s;
+      }
+      nav a::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        width: 0;
+        height: 1px;
+        background: var(--brass-2);
+        transform: translateX(-50%);
+        transition: width 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      nav a:hover::after,
+      nav a.active::after {
+        width: 100%;
+      }
+      nav a:hover {
+        color: var(--brass-2);
+      }
+      nav ul:hover a:not(:hover) {
+        opacity: 0.5;
+      } /* other links dim while hovering one */
+
+      /* Right side: Book Now + hamburger */
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .burger {
+        display: none;
+        width: 44px;
+        height: 44px;
+        background: none;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+      }
+      .burger span {
+        width: 20px;
+        height: 1.5px;
+        background: #fff;
+        transition: 0.3s;
+      }
+      .burger {
+        transition: 0.3s;
+      }
+      .burger:hover {
+        background: var(--brass);
+        border-color: var(--brass);
+      }
+      .burger span:nth-child(2) {
+        width: 12px;
+      }
+      .burger:hover span:nth-child(2) {
+        width: 20px;
+      }
+
+      /* Mobile drawer (slides in from the right) */
+      .drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100%;
+        width: min(320px, 82%);
+        background: var(--ink);
+        color: #fff;
+        z-index: 70;
+        padding: 90px 34px 40px;
+        transform: translateX(100%);
+        transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .drawer.open {
+        transform: none;
+      }
+      .drawer ul {
+        list-style: none;
+      }
+      .drawer li {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .drawer a {
+        display: block;
+        padding: 18px 0;
+        font-family: var(--serif);
+        font-size: 1.6rem;
+      }
+      .drawer .close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 44px;
+        height: 44px;
+        background: none;
+        border: 0;
+        color: #fff;
+        font-size: 2rem;
+        cursor: pointer;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        pointer-events: none;
+        transition: 0.4s;
+        z-index: 60;
+      }
+      .overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* ==========================================================
+   9. FOOTER
+   ========================================================== */
+      footer {
+        background: var(--ink);
+        color: rgba(255, 255, 255, 0.72);
+        padding: 80px 0 30px;
+        font-size: 0.92rem;
+      }
+      .fgrid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+        gap: 50px;
+        padding-bottom: 50px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      footer h4 {
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: 1.3rem;
+        color: #fff;
+        margin-bottom: 16px;
+      }
+      footer .logo {
+        color: #fff;
+        margin-bottom: 16px;
+      }
+      footer ul {
+        list-style: none;
+      }
+      footer li {
+        margin-bottom: 8px;
+      }
+      footer a {
+        transition:
+          color 0.3s,
+          padding-left 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      footer a:hover {
+        color: var(--brass-2);
+      }
+      footer li a:hover {
+        padding-left: 10px;
+      }
+      .copy {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 26px;
+        font-size: 0.82rem;
+      }
+
+      /* ==========================================================
+   10. SCROLL ANIMATION (elements fade up when they enter view)
+   ========================================================== */
+      .reveal {
+        opacity: 0;
+        transform: translateY(34px);
+        transition:
+          opacity 1s,
+          transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .reveal.in {
+        opacity: 1;
+        transform: none;
+      }
+      .d1 {
+        transition-delay: 0.15s;
+      }
+      .d2 {
+        transition-delay: 0.3s;
+      }
+      /* Photo wipe: image is uncovered from top to bottom while it settles */
+      .ph.wipe {
+        clip-path: inset(0 0 100% 0);
+        transition: clip-path 1.4s cubic-bezier(0.7, 0, 0.2, 1);
+      }
+      .ph.wipe.in {
+        clip-path: inset(0);
+      }
+      .ph.wipe img {
+        transform: scale(1.3);
+      }
+      .ph.wipe.in img {
+        transform: none;
+      }
+      /* Section headings get a brass line that draws itself */
+      .head h2::after {
+        content: "";
+        display: block;
+        width: 0;
+        height: 1px;
+        background: var(--brass);
+        margin: 22px auto 0;
+        transition: width 1.2s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .head.in h2::after {
+        width: 70px;
+      }
+      /* Drawer links slide in one after another */
+      .drawer li {
+        opacity: 0;
+        transform: translateX(30px);
+        transition:
+          opacity 0.6s,
+          transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .drawer.open li {
+        opacity: 1;
+        transform: none;
+        transition-delay: calc(0.2s + var(--i, 0) * 0.08s);
+      }
+
+      /* ==========================================================
+   11. RESPONSIVE
+   ========================================================== */
+      @media (max-width: 960px) {
+        nav {
+          display: none;
+        } /* desktop nav hidden — drawer takes over */
+        .burger {
+          display: flex;
+        }
+        section {
+          padding: 80px 0;
+        }
+        .fgrid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 520px) {
+        .logo {
+          font-size: 1.35rem;
+        }
+        .btn {
+          padding: 11px 18px;
+          font-size: 0.74rem;
+        }
+        .fgrid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+        .reveal {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* ==========================================================
+   ROOMS PAGE — banner
+   ========================================================== */
+      @keyframes zoom {
+        from {
+          transform: scale(1.16);
+        }
+        to {
+          transform: scale(1);
+        }
+      }
+      @keyframes up {
+        to {
+          transform: none;
+        }
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .btn-white {
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        color: #fff;
+      }
+      .btn-white::before {
+        background: #fff;
+      }
+      .btn-white:hover {
+        color: var(--ink);
+      }
+      .page-hero {
+        position: relative;
+        min-height: 62vh;
+        display: flex;
+        align-items: flex-end;
+        padding: 0;
+        color: #fff;
+        background: var(--ink);
+        overflow: hidden;
+      }
+      .page-hero .bg {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, #1b4039, #12302b);
+      }
+      .page-hero .bg img {
+        animation: zoom 22s ease-out both;
+      }
+      .page-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(
+            90deg,
+            rgba(10, 26, 23, 0.75),
+            rgba(10, 26, 23, 0.2) 70%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(10, 26, 23, 0.45),
+            transparent 35%,
+            rgba(10, 26, 23, 0.45)
+          );
+      }
+      .page-hero .wrap {
+        position: relative;
+        z-index: 2;
+        padding: 160px 0 70px;
+      }
+      .page-hero h1 {
+        font-size: clamp(2.6rem, 7.5vw, 6rem);
+        font-weight: 400;
+      }
+      .page-hero h1 .w {
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: top;
+        padding: 0 0.1em 0.14em;
+      }
+      .page-hero h1 .w i {
+        display: inline-block;
+        font-style: normal;
+        transform: translateY(115%);
+        animation: up 1.5s 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+      }
+      .page-hero p {
+        margin-top: 14px;
+        font-size: 1.15rem;
+        max-width: 34ch;
+        color: rgba(255, 255, 255, 0.85);
+        opacity: 0;
+        animation: fade 1.2s 1s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+      }
+
+      /* Closing band */
+      .band {
+        background: var(--ink);
+        color: #fff;
+        text-align: center;
+        padding: 100px 0;
+      }
+      .band h2 {
+        font-size: clamp(2rem, 4vw, 3rem);
+        margin-bottom: 14px;
+      }
+      .band p {
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 30px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .page-hero h1 .w i {
+          transform: none;
+        }
+        .page-hero p {
+          opacity: 1;
+        }
+      }
+
+      /* ==========================================================
+   ABOUT PAGE
+   ========================================================== */
+      .head {
+        text-align: center;
+        margin-bottom: 60px;
+      }
+      .head h2 {
+        font-size: clamp(2.1rem, 4vw, 3.2rem);
+      }
+      .head p {
+        color: var(--muted);
+        margin-top: 10px;
+      }
+      .tint {
+        background: var(--stone);
+      }
+      section[id] {
+        scroll-margin-top: 68px;
+      }
+
+      /* Sticky section switcher */
+      .jump {
+        position: sticky;
+        top: 68px;
+        z-index: 40;
+        background: var(--paper);
+        border-bottom: 1px solid rgba(18, 48, 43, 0.12);
+      }
+      .jump .wrap {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .jump .wrap::-webkit-scrollbar {
+        display: none;
+      }
+      .jump a {
+        position: relative;
+        flex: none;
+        padding: 18px 22px;
+        font-size: 0.78rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        transition: color 0.4s;
+      }
+      .jump a::after {
+        content: "";
+        position: absolute;
+        left: 22px;
+        right: 22px;
+        bottom: 0;
+        height: 2px;
+        background: var(--brass);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .jump a:hover,
+      .jump a.on {
+        color: var(--ink);
+      }
+      .jump a:hover::after,
+      .jump a.on::after {
+        transform: scaleX(1);
+      }
+
+      /* Our story */
+      .story {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 90px;
+        align-items: center;
+      }
+      .pics {
+        position: relative;
+        padding-bottom: 14%;
+      }
+      .pics .main {
+        width: 82%;
+        aspect-ratio: 4/5;
+      }
+      .pics .accent {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 44%;
+        aspect-ratio: 1/1;
+        border: 8px solid var(--paper);
+      }
+      .story h2 {
+        font-size: clamp(2.2rem, 4vw, 3.4rem);
+        margin-bottom: 22px;
+      }
+      .story p {
+        color: var(--muted);
+        max-width: 48ch;
+        margin-bottom: 16px;
+      }
+      .facts {
+        list-style: none;
+        margin-top: 28px;
+        border-top: 1px solid rgba(18, 48, 43, 0.16);
+      }
+      .facts li {
+        display: flex;
+        gap: 26px;
+        padding: 13px 0;
+        border-bottom: 1px solid rgba(18, 48, 43, 0.1);
+        font-size: 0.95rem;
+        transition: padding 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .facts li:hover {
+        padding-left: 12px;
+      }
+      .facts li span:first-child {
+        flex: none;
+        width: 52px;
+        font-family: var(--serif);
+        font-size: 1.25rem;
+        color: var(--brass);
+      }
+
+      /* Numbers */
+      .nums {
+        background: var(--ink);
+        color: #fff;
+        padding: 80px 0;
+      }
+      .ngrid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        text-align: center;
+      }
+      .ngrid div {
+        padding: 10px 20px;
+      }
+      .ngrid b {
+        display: block;
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: clamp(2.6rem, 5vw, 4rem);
+        line-height: 1.1;
+        color: var(--brass-2);
+      }
+      .ngrid span {
+        font-size: 0.78rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      /* Values */
+      .vals {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 30px;
+      }
+      .val {
+        position: relative;
+        padding: 40px 28px 34px;
+        background: #fff;
+        transition:
+          transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+          box-shadow 0.6s;
+      }
+      .val::before {
+        content: "";
+        position: absolute;
+        left: 28px;
+        top: 0;
+        width: 40px;
+        height: 2px;
+        background: var(--brass);
+        transition: width 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .val:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 22px 44px rgba(18, 48, 43, 0.1);
+      }
+      .val:hover::before {
+        width: calc(100% - 56px);
+      }
+      .val h3 {
+        font-size: 1.6rem;
+        margin-bottom: 8px;
+      }
+      .val p {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      /* Quote band with parallax photo */
+      .quote {
+        position: relative;
+        padding: 150px 0;
+        text-align: center;
+        color: #fff;
+        background: var(--ink);
+        overflow: hidden;
+      }
+      .qbg {
+        position: absolute;
+        inset: 0;
+      }
+      .qbg img {
+        position: absolute;
+        left: 0;
+        top: -15%;
+        height: 130%;
+      }
+      .quote::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(10, 26, 23, 0.62);
+      }
+      .quote .wrap {
+        position: relative;
+        z-index: 2;
+      }
+      .quote blockquote {
+        max-width: 820px;
+        margin: 0 auto;
+        font-family: var(--serif);
+        font-size: clamp(1.9rem, 4vw, 3rem);
+        line-height: 1.25;
+      }
+      .quote cite {
+        display: block;
+        margin-top: 22px;
+        font-style: normal;
+        font-size: 0.8rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--brass-2);
+      }
+
+      /* Team */
+      .team {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 26px;
+      }
+      .member {
+        transition:
+          transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+          opacity 1s;
+      }
+      .member:hover {
+        transform: translateY(-10px);
+      }
+      .member .ph {
+        aspect-ratio: 3/4;
+      }
+      .member .ph img {
+        transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .member:hover .ph img {
+        transform: scale(1.08);
+      }
+      .member .ph::after {
+        content: "";
+        position: absolute;
+        inset: 14px;
+        z-index: 2;
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        opacity: 0;
+        transform: scale(1.08);
+        transition: 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .member:hover .ph::after {
+        opacity: 1;
+        transform: none;
+      }
+      .member h3 {
+        font-size: 1.5rem;
+        margin: 16px 0 2px;
+      }
+      .member span {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      /* Reviews */
+      .rev {
+        display: grid;
+        grid-template-columns: 1fr 1.5fr;
+        gap: 80px;
+        align-items: center;
+      }
+      .score b {
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: 5.5rem;
+        line-height: 1;
+        color: var(--ink);
+      }
+      .stars {
+        color: var(--brass);
+        letter-spacing: 0.2em;
+        font-size: 1.1rem;
+      }
+      .score p {
+        color: var(--muted);
+        margin: 6px 0 26px;
+      }
+      .bars div {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 10px;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .bars .bar {
+        flex: 1;
+        height: 4px;
+        background: rgba(18, 48, 43, 0.12);
+        overflow: hidden;
+      }
+      .bars .bar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--brass);
+        transition: width 1.6s 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .in .bars .bar i {
+        width: var(--w);
+      }
+      .rslides {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .rslides::-webkit-scrollbar {
+        display: none;
+      }
+      .rs {
+        flex: 0 0 100%;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        padding-right: 6px;
+      }
+      .rs q {
+        display: block;
+        quotes: none;
+        margin: 14px 0 22px;
+        font-family: var(--serif);
+        font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+        line-height: 1.35;
+        color: var(--ink);
+      }
+      .rs strong {
+        display: block;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+      }
+      .rs small {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .rctl {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 30px;
+      }
+      .rdots {
+        display: flex;
+        gap: 8px;
+      }
+      .rdots button {
+        width: 26px;
+        height: 16px;
+        position: relative;
+        border: 0;
+        background: none;
+        cursor: pointer;
+      }
+      .rdots button::before,
+      .rdots button::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 7px;
+        height: 2px;
+      }
+      .rdots button::before {
+        background: rgba(18, 48, 43, 0.2);
+      }
+      .rdots button::after {
+        background: var(--brass);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .rdots button.on::after {
+        transform: scaleX(1);
+      }
+      .rbtns {
+        display: flex;
+        gap: 2px;
+      }
+      .rbtns button {
+        width: 52px;
+        height: 52px;
+        border: 0;
+        background: var(--ink);
+        color: #fff;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition: background 0.4s;
+      }
+      .rbtns button:hover {
+        background: var(--brass);
+      }
+      .rbtns .arr {
+        width: 20px;
+      }
+      .rbtns button:hover .arr {
+        width: 28px;
+      }
+      .rbtns .prev .arr {
+        transform: scaleX(-1);
+      }
+
+      /* Policies / terms tabs + accordion */
+      .ptabs {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 40px;
+      }
+      .ptabs button {
+        padding: 13px 26px;
+        font: inherit;
+        font-size: 0.78rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ink);
+        background: none;
+        border: 1px solid rgba(18, 48, 43, 0.25);
+        cursor: pointer;
+        transition:
+          background 0.4s,
+          color 0.4s,
+          border-color 0.4s;
+      }
+      .ptabs button:hover {
+        border-color: var(--ink);
+      }
+      .ptabs button.on {
+        background: var(--ink);
+        color: #fff;
+        border-color: var(--ink);
+      }
+      .panel {
+        display: none;
+        max-width: 820px;
+        margin: 0 auto;
+      }
+      .panel.on {
+        display: block;
+        animation: fade 0.8s both;
+      }
+      .q {
+        border-bottom: 1px solid rgba(18, 48, 43, 0.16);
+      }
+      .q button {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        padding: 22px 0;
+        background: none;
+        border: 0;
+        cursor: pointer;
+        font-family: var(--serif);
+        font-size: 1.45rem;
+        color: var(--ink);
+        text-align: left;
+        transition: color 0.4s;
+      }
+      .q button:hover {
+        color: var(--brass);
+      }
+      .q i {
+        position: relative;
+        flex: none;
+        width: 16px;
+        height: 16px;
+      }
+      .q i::before,
+      .q i::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 7px;
+        width: 16px;
+        height: 1px;
+        background: currentColor;
+        transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .q i::after {
+        transform: rotate(90deg);
+      }
+      .q.open i::after {
+        transform: none;
+      }
+      .q .a {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .q.open .a {
+        grid-template-rows: 1fr;
+      }
+      .q .a > div {
+        overflow: hidden;
+      }
+      .q .a p {
+        padding-bottom: 22px;
+        color: var(--muted);
+        max-width: 62ch;
+      }
+      .note {
+        text-align: center;
+        margin-top: 30px;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      @media (max-width: 960px) {
+        .story,
+        .rev {
+          grid-template-columns: 1fr;
+          gap: 50px;
+        }
+        .vals {
+          grid-template-columns: 1fr 1fr;
+        }
+        .team {
+          grid-template-columns: 1fr 1fr;
+        }
+        .ngrid {
+          grid-template-columns: 1fr 1fr;
+          row-gap: 30px;
+        }
+      }
+      @media (max-width: 520px) {
+        .vals {
+          grid-template-columns: 1fr;
+        }
+        .team {
+          gap: 14px;
+        }
+        .q button {
+          font-size: 1.2rem;
+        }
+        .rbtns button {
+          width: 46px;
+          height: 46px;
+        }
+      }
+
+      /* FAQ section */
+      .faqgrid {
+        display: grid;
+        grid-template-columns: 0.8fr 1.4fr;
+        gap: 90px;
+        align-items: start;
+      }
+      .faqgrid .side {
+        position: sticky;
+        top: 150px;
+      }
+      .faqgrid h2 {
+        font-size: clamp(2.1rem, 4vw, 3.2rem);
+        margin-bottom: 16px;
+      }
+      .faqgrid .side p {
+        color: var(--muted);
+        max-width: 34ch;
+        margin-bottom: 30px;
+      }
+      .faqlist {
+        border-top: 1px solid rgba(18, 48, 43, 0.16);
+      }
+      @media (max-width: 960px) {
+        .faqgrid {
+          grid-template-columns: 1fr;
+          gap: 40px;
+        }
+        .faqgrid .side {
+          position: static;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress" id="bar"></div>
+    <!-- scroll progress line -->
+
+    <!-- ================= HEADER ================= -->
+    <header id="top">
+      <div class="wrap bar">
+        <!-- Logo + lodge name (far left) -->
+        <a href="index.html" class="logo">
+          <span class="mark ph"
+            ><img
+              src="/Atimonan Grace Resort Badge.png"
+              alt="Grace Resort logo"
+          /></span>
+          <!-- ADD LOGO HERE -->
+          Grace Resort
+        </a>
+
+        <!-- Desktop navigation (each link is its own page) -->
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="rooms.html">Rooms</a></li>
+            <li><a href="accommodation.html">Accommodation</a></li>
+            <li><a href="events.html">Events</a></li>
+            <li><a href="about.html" class="active">About Us</a></li>
+            <li><a href="location.html">Location</a></li>
+          </ul>
+        </nav>
+
+        <!-- Right side: Book Now (+ hamburger on mobile) -->
+        <div class="actions">
+          <a href="#" class="btn btn-gold">Book Now</a>
+          <button class="burger" id="openMenu" aria-label="Open menu">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= MOBILE DRAWER ================= -->
+    <div class="overlay" id="overlay"></div>
+    <aside class="drawer" id="drawer" aria-label="Mobile menu">
+      <button class="close" id="closeMenu" aria-label="Close menu">
+        &times;
+      </button>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="rooms.html">Rooms</a></li>
+        <li><a href="accommodation.html">Accommodation</a></li>
+        <li><a href="dining.html">Dining</a></li>
+        <li><a href="events.html">Events</a></li>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="location.html">Location</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <!-- ================= PAGE BANNER ================= -->
+      <section class="page-hero">
+        <div class="bg"><img src="" alt="About banner" /></div>
+        <!-- ADD IMAGE: banner photo -->
+        <div class="wrap">
+          <h1>
+            <span class="w"><i>About Us</i></span>
+          </h1>
+          <p>A small lodge with a simple promise.</p>
+        </div>
+      </section>
+
+      <!-- ================= SECTION SWITCHER (sticky) ================= -->
+      <div class="jump" role="navigation" aria-label="About sections">
+        <div class="wrap">
+          <a href="#story">Our Story</a>
+          <a href="#values">Values</a>
+          <a href="#team">Team</a>
+          <a href="#reviews">Reviews</a>
+          <a href="#faq">FAQ</a>
+          <a href="#policies">Policies and Terms</a>
+        </div>
+      </div>
+
+      <!-- ================= OUR STORY ================= -->
+      <section id="story">
+        <div class="wrap story">
+          <div class="pics">
+            <div class="ph main">
+              <img
+                src="/about/Hampton Inn & Suites Lake Mary At Colonial Townpark.jpg"
+                alt="Our story"
+              />
+            </div>
+            <!-- ADD IMAGE: our story (founders / early days) -->
+            <div class="ph accent">
+              <img src="/about/Hotel Furniture Pinjoore.jpg" alt="Detail" />
+            </div>
+            <!-- ADD IMAGE: small detail photo -->
+          </div>
+          <div class="reveal">
+            <h2>Built for the guests we would want to be.</h2>
+            <p>
+              Grace Resort began as a simple idea: a lodge where nothing is
+              rushed and everyone is looked after. We started small, with a
+              handful of rooms and a team that cared, and we have kept that
+              spirit as we grew.
+            </p>
+            <p>
+              Today we welcome travellers, families and celebrations, and we
+              still greet each guest the same way.
+            </p>
+            <ul class="facts">
+              <li>
+                <span>2014</span><span>Opened our doors with a small team</span>
+              </li>
+              <li>
+                <span>2018</span
+                ><span>Added the garden terrace and restaurant</span>
+              </li>
+              <li>
+                <span>2022</span
+                ><span>Began hosting weddings and gatherings</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= NUMBERS ================= -->
+      <section class="nums">
+        <div class="wrap ngrid reveal">
+          <div><b data-count="12">0</b><span>Years of hospitality</span></div>
+          <div>
+            <b data-count="25000" data-suffix="+">0</b
+            ><span>Guests welcomed</span>
+          </div>
+          <div><b data-count="40">0</b><span>Team members</span></div>
+          <div>
+            <b data-count="4.9" data-dec="1">0</b><span>Average rating</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VALUES ================= -->
+      <section class="tint" id="values">
+        <div class="wrap">
+          <div class="head reveal">
+            <h2>What we stand for</h2>
+            <p>Four ideas guide everything we do.</p>
+          </div>
+          <div class="vals">
+            <div class="val reveal">
+              <h3>A warm welcome</h3>
+              <p>
+                Every guest is greeted by name, and every request is treated as
+                a pleasure.
+              </p>
+            </div>
+            <div class="val reveal d1">
+              <h3>Quiet comfort</h3>
+              <p>
+                Soft light, good beds and calm spaces. Rest is the whole point.
+              </p>
+            </div>
+            <div class="val reveal d2">
+              <h3>Honest value</h3>
+              <p>
+                Fair prices, clear rates, and no surprises on the final bill.
+              </p>
+            </div>
+            <div class="val reveal d1">
+              <h3>Care for place</h3>
+              <p>
+                Local people, local produce, and a light footprint on the
+                neighbourhood.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= QUOTE (parallax photo) ================= -->
+      <section class="quote">
+        <div class="qbg"><img src="" alt="Hotel atmosphere" /></div>
+        <!-- ADD IMAGE: wide atmosphere photo (landscape) -->
+        <div class="wrap reveal">
+          <blockquote>
+            We do not measure a good stay by what we did. We measure it by how
+            rested you feel.
+          </blockquote>
+          <cite>The Grace Resort team</cite>
+        </div>
+      </section>
+
+      <!-- ================= TEAM ================= -->
+      <section id="team">
+        <div class="wrap">
+          <div class="head reveal">
+            <h2>The people behind it</h2>
+            <p>The faces you will meet during your stay.</p>
+          </div>
+          <div class="team">
+            <article class="member reveal">
+              <div class="ph">
+                <img
+                  src="/about/Wir heißen Guntram Weipert herzlich willkommen als….jpg"
+                  alt="Team member 1"
+                />
+              </div>
+              <!-- ADD IMAGE: team member 1 -->
+              <h3>Name Surname</h3>
+              <span>General Manager</span>
+            </article>
+            <article class="member reveal d1">
+              <div class="ph">
+                <img
+                  src="/about/Wir heißen Guntram Weipert herzlich willkommen als….jpg"
+                  alt="Team member 2"
+                />
+              </div>
+              <!-- ADD IMAGE: team member 2 -->
+              <h3>Name Surname</h3>
+              <span>Head of Guest Experience</span>
+            </article>
+            <article class="member reveal">
+              <div class="ph">
+                <img
+                  src="/about/Wir heißen Guntram Weipert herzlich willkommen als….jpg"
+                  alt="Team member 3"
+                />
+              </div>
+              <!-- ADD IMAGE: team member 3 -->
+              <h3>Name Surname</h3>
+              <span>Executive Chef</span>
+            </article>
+            <article class="member reveal d1">
+              <div class="ph">
+                <img
+                  src="/about/Wir heißen Guntram Weipert herzlich willkommen als….jpg"
+                  alt="Team member 4"
+                />
+              </div>
+              <!-- ADD IMAGE: team member 4 -->
+              <h3>Name Surname</h3>
+              <span>Events Coordinator</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= REVIEWS ================= -->
+      <section class="tint" id="reviews">
+        <div class="wrap rev">
+          <div class="score reveal">
+            <b>4.9</b>
+            <div class="stars">★★★★★</div>
+            <p>Based on 1,248 guest reviews</p>
+            <div class="bars">
+              <div>
+                5<span class="bar"><i style="--w: 88%"></i></span>
+              </div>
+              <div>
+                4<span class="bar"><i style="--w: 9%"></i></span>
+              </div>
+              <div>
+                3<span class="bar"><i style="--w: 2%"></i></span>
+              </div>
+              <div>
+                2<span class="bar"><i style="--w: 1%"></i></span>
+              </div>
+              <div>
+                1<span class="bar"><i style="--w: 0%"></i></span>
+              </div>
+            </div>
+          </div>
+          <div class="reveal d1">
+            <div class="rslides">
+              <div class="rs">
+                <div class="stars">★★★★★</div>
+                <q
+                  >Every detail felt considered, from the welcome drink to the
+                  late checkout. We are already planning our return.</q
+                ><strong>Guest Name</strong><small>Stayed in March</small>
+              </div>
+              <div class="rs">
+                <div class="stars">★★★★★</div>
+                <q
+                  >Quiet, spotless and genuinely friendly staff. The kind of
+                  place you recommend to people you actually like.</q
+                ><strong>Guest Name</strong><small>Stayed in June</small>
+              </div>
+              <div class="rs">
+                <div class="stars">★★★★★</div>
+                <q
+                  >We held our reunion here and the team handled everything. Not
+                  one thing went wrong.</q
+                ><strong>Guest Name</strong><small>Event guest</small>
+              </div>
+              <div class="rs">
+                <div class="stars">★★★★★</div>
+                <q
+                  >Breakfast alone is worth the trip. Beautiful building, even
+                  better people.</q
+                ><strong>Guest Name</strong><small>Stayed in August</small>
+              </div>
+              <div class="rs">
+                <div class="stars">★★★★★</div>
+                <q
+                  >Easy booking, fast replies, and a front desk that remembered
+                  our names.</q
+                ><strong>Guest Name</strong><small>Stayed in October</small>
+              </div>
+            </div>
+            <div class="rctl">
+              <div class="rdots"></div>
+              <div class="rbtns">
+                <button class="prev" aria-label="Previous review">
+                  <i class="arr"></i>
+                </button>
+                <button class="next" aria-label="Next review">
+                  <i class="arr"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FREQUENTLY ASKED QUESTIONS ================= -->
+      <section id="faq">
+        <div class="wrap faqgrid">
+          <div class="side reveal">
+            <h2>Frequently asked questions</h2>
+            <p>
+              Quick answers to what guests ask us most. Cannot find yours? We
+              are happy to help.
+            </p>
+            <a href="location.html" class="btn btn-line"
+              >Contact Us <i class="arr"></i
+            ></a>
+          </div>
+          <div class="faqlist reveal d1">
+            <div class="q">
+              <button aria-expanded="false">
+                Is breakfast included?<i></i>
+              </button>
+              <div class="a">
+                <div>
+                  <p>
+                    Breakfast is included with most stays and is served daily
+                    from 6:00 to 10:00 AM in the restaurant.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">
+                Can I check in early or check out late?<i></i>
+              </button>
+              <div class="a">
+                <div>
+                  <p>
+                    Usually, yes. Ask the front desk before you arrive and we
+                    will confirm based on availability.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">
+                Do you offer airport pickup?<i></i>
+              </button>
+              <div class="a">
+                <div>
+                  <p>
+                    Yes, on request. Send us your flight details at least a day
+                    ahead and we will arrange a car.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">Is there parking?<i></i></button>
+              <div class="a">
+                <div>
+                  <p>
+                    Free, secure on-site parking is available for all guests.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">Is Wi-Fi free?<i></i></button>
+              <div class="a">
+                <div>
+                  <p>
+                    Yes, fast Wi-Fi is free throughout the lodge, including the
+                    garden terrace.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">Can I bring a pet?<i></i></button>
+              <div class="a">
+                <div>
+                  <p>
+                    Pets are welcome by prior arrangement. Please contact us
+                    before you book.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">
+                Do you host weddings and events?<i></i>
+              </button>
+              <div class="a">
+                <div>
+                  <p>
+                    We do. See our Events page for celebrations and meetings, or
+                    send an inquiry and we will plan it with you.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">
+                How do I change or cancel a booking?<i></i>
+              </button>
+              <div class="a">
+                <div>
+                  <p>
+                    Contact us by phone or email. Cancellation is free up to 48
+                    hours before arrival.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= POLICIES, TERMS, PRIVACY ================= -->
+      <section class="tint" id="policies">
+        <div class="wrap">
+          <div class="head reveal">
+            <h2>Policies and terms</h2>
+            <p>The small print, kept clear and short.</p>
+          </div>
+          <div class="ptabs reveal">
+            <button class="on">Policies</button>
+            <button>Terms and Conditions</button>
+            <button>Privacy</button>
+          </div>
+          <div class="panel on">
+            <div class="q">
+              <button aria-expanded="false">
+                Check-in and check-out<i></i>
+              </button>
+              <div class="a">
+                <div>
+                  <p>
+                    Check-in is from 2:00 PM and check-out is by 12:00 noon.
+                    Early arrival and late departure are possible on request.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">Cancellation<i></i></button>
+              <div class="a">
+                <div>
+                  <p>
+                    Free cancellation up to 48 hours before arrival. Later
+                    cancellations or no-shows are charged the first night.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">Children and pets<i></i></button>
+              <div class="a">
+                <div>
+                  <p>
+                    Children of all ages are welcome. Pets are accepted by prior
+                    arrangement.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">Smoking<i></i></button>
+              <div class="a">
+                <div>
+                  <p>
+                    All indoor areas are smoke-free. A designated outdoor area
+                    is available.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">Quiet hours<i></i></button>
+              <div class="a">
+                <div>
+                  <p>
+                    Please keep noise low between 10:00 PM and 7:00 AM so
+                    everyone can rest.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="q">
+              <button aria-expanded="false">
+                Reservations and payment<i></i>
+              </button>
+              <div class="a">
+                <div>
+                  <p>
+                    A reservation is confirmed once a deposit is received. The
+                    balance is settled at check-out.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">Identification<i></i></button>
+              <div class="a">
+                <div>
+                  <p>
+                    Every adult guest must present a valid photo ID at check-in.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">
+                Damages and liability<i></i>
+              </button>
+              <div class="a">
+                <div>
+                  <p>
+                    Guests are responsible for damage to lodge property during
+                    their stay. The lodge is not liable for items left
+                    unattended.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">Changes to bookings<i></i></button>
+              <div class="a">
+                <div>
+                  <p>
+                    Date changes are subject to availability and the rate on the
+                    new dates.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">Use of the website<i></i></button>
+              <div class="a">
+                <div>
+                  <p>
+                    Content on this site is for information. Rates and
+                    availability may change without notice.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="q">
+              <button aria-expanded="false">What we collect<i></i></button>
+              <div class="a">
+                <div>
+                  <p>
+                    Your name, contact details and stay dates, only as needed to
+                    handle your booking.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">How we use it<i></i></button>
+              <div class="a">
+                <div>
+                  <p>
+                    To confirm your stay, contact you about it, and improve our
+                    service. We never sell personal data.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">Cookies<i></i></button>
+              <div class="a">
+                <div>
+                  <p>
+                    This site may use basic cookies to work properly and
+                    understand visits.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="q">
+              <button aria-expanded="false">Your choices<i></i></button>
+              <div class="a">
+                <div>
+                  <p>
+                    You may ask to see, correct or delete your data at any time
+                    by contacting us.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Sample text only: replace with your hotel's actual policies and legal terms -->
+        </div>
+      </section>
+
+      <!-- ================= CLOSING BAND ================= -->
+      <section class="band">
+        <div class="wrap reveal">
+          <h2>We would love to host you.</h2>
+          <p>Choose your dates and we will take care of the rest.</p>
+          <a href="#" class="btn btn-gold">Book Now</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer>
+      <div class="wrap">
+        <div class="fgrid">
+          <div>
+            <a href="index.html" class="logo"
+              ><span class="mark ph"
+                ><img
+                  src="/Atimonan Grace Resort Badge.png"
+                  alt="Grace Resort logo" /></span
+              >Grace Resort</a
+            >
+            <!-- ADD LOGO HERE -->
+            <p>Rest, composed.</p>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <ul>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="rooms.html">Rooms</a></li>
+              <li><a href="accommodation.html">Accommodation</a></li>
+              <li><a href="dining.html">Dining</a></li>
+              <li><a href="events.html">Events</a></li>
+              <li><a href="about.html">About Us</a></li>
+              <li><a href="location.html">Location</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <ul>
+              <li>Your street address</li>
+              <li>Your city, country</li>
+              <li><a href="tel:">+00 000 000 0000</a></li>
+              <li><a href="mailto:">hello@Grace Resort.com</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Follow</h4>
+            <ul>
+              <li><a href="#">Facebook</a></li>
+              <li><a href="#">Instagram</a></li>
+              <li><a href="#">Tripadvisor</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="copy">
+          <span>&copy; 2026 Grace Resort Lodge. All rights reserved.</span>
+          <span
+            ><a href="#">Policy</a> &nbsp;|&nbsp; <a href="#">Terms</a></span
+          >
+        </div>
+      </div>
+    </footer>
+
+    <!-- ================= SCRIPTS ================= -->
+    <script>
+      // Header turns solid after scrolling + scroll progress line
+      const header = document.querySelector("header"),
+        bar = document.getElementById("bar");
+      const qimg = document.querySelector(".qbg img"),
+        quote = document.querySelector(".quote");
+      const onScroll = () => {
+        const y = scrollY,
+          max = document.documentElement.scrollHeight - innerHeight;
+        header.classList.toggle("scrolled", y > 40);
+        bar.style.transform = "scaleX(" + (max > 0 ? y / max : 0) + ")";
+        const r = quote.getBoundingClientRect(); // quote photo parallax
+        if (r.bottom > 0 && r.top < innerHeight)
+          qimg.style.transform =
+            "translateY(" +
+            (r.top + r.height / 2 - innerHeight / 2) * -0.12 +
+            "px)";
+      };
+      onScroll();
+      addEventListener("scroll", onScroll, { passive: true });
+
+      // Mobile drawer open / close
+      const drawer = document.getElementById("drawer"),
+        overlay = document.getElementById("overlay");
+      const toggle = (open) => {
+        drawer.classList.toggle("open", open);
+        overlay.classList.toggle("show", open);
+      };
+      document.getElementById("openMenu").onclick = () => toggle(true);
+      document.getElementById("closeMenu").onclick = () => toggle(false);
+      overlay.onclick = () => toggle(false);
+      drawer
+        .querySelectorAll("a")
+        .forEach((a) => (a.onclick = () => toggle(false)));
+      addEventListener("keydown", (e) => e.key === "Escape" && toggle(false));
+      drawer
+        .querySelectorAll("li")
+        .forEach((li, i) => li.style.setProperty("--i", i));
+
+      // Scroll animation: reveal elements as they enter the screen
+      const io = new IntersectionObserver(
+        (es) =>
+          es.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("in");
+              io.unobserve(e.target);
+            }
+          }),
+        { threshold: 0.15 },
+      );
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+      // Photo wipe trigger: watch the photo's parent (the photo itself is clipped, so it can't report when it is on screen)
+      const wipeIO = new IntersectionObserver(
+        (es) =>
+          es.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target
+                .querySelectorAll(":scope > .wipe")
+                .forEach((p) => p.classList.add("in"));
+              wipeIO.unobserve(e.target);
+            }
+          }),
+        { threshold: 0.15 },
+      );
+      document.querySelectorAll(".pics .ph, .member .ph").forEach((el) => {
+        el.classList.add("wipe");
+        wipeIO.observe(el.parentElement);
+      });
+
+      // Numbers count up when they appear
+      const co = new IntersectionObserver(
+        (es) =>
+          es.forEach((e) => {
+            if (!e.isIntersecting) return;
+            co.unobserve(e.target);
+            const el = e.target,
+              end = +el.dataset.count,
+              dec = +(el.dataset.dec || 0),
+              t0 = performance.now();
+            const tick = (t) => {
+              const p = Math.min((t - t0) / 1800, 1),
+                v = end * (1 - Math.pow(1 - p, 3));
+              el.textContent =
+                v.toLocaleString("en-US", {
+                  minimumFractionDigits: dec,
+                  maximumFractionDigits: dec,
+                }) + (el.dataset.suffix || "");
+              if (p < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          }),
+        { threshold: 0.6 },
+      );
+      document.querySelectorAll("[data-count]").forEach((el) => co.observe(el));
+
+      // Sticky switcher highlights the current section
+      const links = [...document.querySelectorAll(".jump a")];
+      const spy = new IntersectionObserver(
+        (es) =>
+          es.forEach((e) => {
+            if (e.isIntersecting)
+              links.forEach((a) =>
+                a.classList.toggle(
+                  "on",
+                  a.getAttribute("href") === "#" + e.target.id,
+                ),
+              );
+          }),
+        { rootMargin: "-45% 0px -50% 0px" },
+      );
+      document.querySelectorAll("section[id]").forEach((s) => spy.observe(s));
+
+      // Reviews slider: swipe, arrows, dots, and gentle auto-play
+      const track = document.querySelector(".rslides"),
+        n = track.children.length,
+        dots = document.querySelector(".rdots");
+      const idx = () => Math.round(track.scrollLeft / track.clientWidth);
+      const go = (i) =>
+        track.scrollTo({
+          left: ((i + n) % n) * track.clientWidth,
+          behavior: "smooth",
+        });
+      for (let i = 0; i < n; i++) {
+        const d = document.createElement("button");
+        d.setAttribute("aria-label", "Review " + (i + 1));
+        d.onclick = () => go(i);
+        dots.appendChild(d);
+      }
+      const upd = () =>
+        [...dots.children].forEach((d, k) =>
+          d.classList.toggle("on", k === idx()),
+        );
+      track.addEventListener("scroll", upd, { passive: true });
+      upd();
+      document.querySelector(".rbtns .next").onclick = () => go(idx() + 1);
+      document.querySelector(".rbtns .prev").onclick = () => go(idx() - 1);
+      let auto = setInterval(() => go(idx() + 1), 7000);
+      ["mouseenter", "touchstart"].forEach((ev) =>
+        track.addEventListener(ev, () => clearInterval(auto), {
+          passive: true,
+        }),
+      );
+
+      // Policies / Terms / Privacy tabs
+      const pt = document.querySelectorAll(".ptabs button"),
+        panels = document.querySelectorAll(".panel");
+      pt.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            pt.forEach((x, k) => x.classList.toggle("on", k === i));
+            panels.forEach((p, k) => p.classList.toggle("on", k === i));
+          }),
+      );
+
+      // Accordions: one open at a time inside each panel
+      document.querySelectorAll(".q button").forEach(
+        (btn) =>
+          (btn.onclick = () => {
+            const q = btn.parentElement,
+              open = !q.classList.contains("open");
+            q.parentElement.querySelectorAll(".q").forEach((x) => {
+              x.classList.remove("open");
+              x.firstElementChild.setAttribute("aria-expanded", "false");
+            });
+            q.classList.toggle("open", open);
+            btn.setAttribute("aria-expanded", open);
+          }),
+      );
+    </script>
+  </body>
+</html>

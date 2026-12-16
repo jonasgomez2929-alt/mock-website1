@@ -1,0 +1,1818 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rooms</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ==========================================================
+   1. DESIGN TOKENS — change colors / fonts here
+   ========================================================== */
+      :root {
+        --ink: #12302b; /* deep forest teal (header, footer, dark sections) */
+        --ink-2: #1b4039; /* lighter teal for hovers */
+        --paper: #f8f6f2; /* soft ivory background */
+        --stone: #e9e4db; /* section tint */
+        --brass: #b08d57; /* accent / Book Now */
+        --brass-2: #c4a26c;
+        --text: #25302d;
+        --muted: #6b7773;
+        --serif: "Cormorant Garamond", Georgia, serif;
+        --sans: "Jost", system-ui, sans-serif;
+        --header-h: 76px;
+      }
+
+      /* ==========================================================
+   2. BASE / RESET
+   ========================================================== */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: var(--sans);
+        font-weight: 300;
+        color: var(--text);
+        background: var(--paper);
+        line-height: 1.7;
+        overflow-x: hidden;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      img[src=""] {
+        visibility: hidden;
+      } /* keeps boxes clean until you add photos */
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--serif);
+        font-weight: 500;
+        line-height: 1.1;
+        letter-spacing: 0.01em;
+      }
+      :focus-visible {
+        outline: 2px solid var(--brass);
+        outline-offset: 3px;
+      }
+      .wrap {
+        width: min(1180px, 92%);
+        margin-inline: auto;
+      }
+      section {
+        padding: 110px 0;
+      }
+
+      /* Photo box — square corners, never a circle. Aspect ratio is set per use. */
+      .ph {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #d8d1c3, #bfb7a6);
+      }
+
+      /* Buttons */
+      .btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 30px;
+        font-size: 0.8rem;
+        font-weight: 400;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        overflow: hidden;
+        isolation: isolate;
+        transition:
+          color 0.5s,
+          box-shadow 0.5s,
+          transform 0.5s;
+      }
+      .btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        transform: translateY(101%);
+        transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+      } /* fill sweeps up on hover */
+      .btn:hover::before {
+        transform: none;
+      }
+      .btn:hover {
+        transform: translateY(-3px);
+      }
+      .btn-gold {
+        background: var(--brass);
+        color: #fff;
+      }
+      .btn-gold::before {
+        background: var(--ink);
+      }
+      .btn-gold:hover {
+        box-shadow: 0 14px 30px rgba(176, 141, 87, 0.38);
+      }
+      header.scrolled .btn-gold::before {
+        background: #fff;
+      }
+      header.scrolled .btn-gold:hover {
+        color: var(--ink);
+      }
+      .btn-line {
+        border: 1px solid var(--ink);
+        color: var(--ink);
+      }
+      .btn-line::before {
+        background: var(--ink);
+      }
+      .btn-line:hover {
+        color: #fff;
+        box-shadow: 0 14px 30px rgba(18, 48, 43, 0.22);
+      }
+      .arr {
+        position: relative;
+        width: 24px;
+        height: 1px;
+        background: currentColor;
+        transition: width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+      } /* arrow that stretches on hover */
+      .arr::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: -3px;
+        width: 7px;
+        height: 7px;
+        border-top: 1px solid currentColor;
+        border-right: 1px solid currentColor;
+        transform: rotate(45deg);
+      }
+      .btn:hover .arr {
+        width: 42px;
+      }
+      .link {
+        position: relative;
+        font-size: 0.8rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        padding-bottom: 7px;
+      }
+      .link::before,
+      .link::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 1px;
+      }
+      .link::before {
+        background: rgba(176, 141, 87, 0.4);
+      }
+      .link::after {
+        background: var(--brass);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .link:hover::after {
+        transform: scaleX(1);
+      }
+      .progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: var(--brass-2);
+        transform: scaleX(0);
+        transform-origin: left;
+        z-index: 80;
+      } /* scroll progress line */
+
+      /* ==========================================================
+   3. HEADER + NAVIGATION
+   ========================================================== */
+      header {
+        position: fixed;
+        inset: 0 0 auto 0;
+        height: var(--header-h);
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        transition:
+          background 0.4s,
+          box-shadow 0.4s,
+          height 0.4s,
+          transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+        color: #fff;
+      }
+      header.scrolled {
+        background: var(--ink);
+        box-shadow: 0 6px 30px rgba(0, 0, 0, 0.18);
+        --header-h: 68px;
+        height: 68px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      /* Logo (far left) — put your logo image in the src, it sizes itself */
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--serif);
+        font-size: 1.7rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+      }
+      .logo .mark {
+        width: 40px;
+        height: 40px;
+        flex: none;
+        background: transparent;
+      }
+      .logo .mark img {
+        object-fit: contain;
+      }
+
+      /* Desktop navigation */
+      nav ul {
+        display: flex;
+        gap: 38px;
+        list-style: none;
+      }
+      @media (max-width: 1180px) {
+        nav ul {
+          gap: 20px;
+        }
+        nav a {
+          font-size: 0.78rem;
+          letter-spacing: 0.08em;
+        }
+      }
+      nav a {
+        font-size: 0.85rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        position: relative;
+        padding: 8px 0;
+        transition:
+          opacity 0.4s,
+          color 0.4s;
+      }
+      nav a::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        width: 0;
+        height: 1px;
+        background: var(--brass-2);
+        transform: translateX(-50%);
+        transition: width 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      nav a:hover::after,
+      nav a.active::after {
+        width: 100%;
+      }
+      nav a:hover {
+        color: var(--brass-2);
+      }
+      nav ul:hover a:not(:hover) {
+        opacity: 0.5;
+      } /* other links dim while hovering one */
+
+      /* Right side: Book Now + hamburger */
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .burger {
+        display: none;
+        width: 44px;
+        height: 44px;
+        background: none;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+      }
+      .burger span {
+        width: 20px;
+        height: 1.5px;
+        background: #fff;
+        transition: 0.3s;
+      }
+      .burger {
+        transition: 0.3s;
+      }
+      .burger:hover {
+        background: var(--brass);
+        border-color: var(--brass);
+      }
+      .burger span:nth-child(2) {
+        width: 12px;
+      }
+      .burger:hover span:nth-child(2) {
+        width: 20px;
+      }
+
+      /* Mobile drawer (slides in from the right) */
+      .drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100%;
+        width: min(320px, 82%);
+        background: var(--ink);
+        color: #fff;
+        z-index: 70;
+        padding: 90px 34px 40px;
+        transform: translateX(100%);
+        transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .drawer.open {
+        transform: none;
+      }
+      .drawer ul {
+        list-style: none;
+      }
+      .drawer li {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .drawer a {
+        display: block;
+        padding: 18px 0;
+        font-family: var(--serif);
+        font-size: 1.6rem;
+      }
+      .drawer .close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 44px;
+        height: 44px;
+        background: none;
+        border: 0;
+        color: #fff;
+        font-size: 2rem;
+        cursor: pointer;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        pointer-events: none;
+        transition: 0.4s;
+        z-index: 60;
+      }
+      .overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* ==========================================================
+   9. FOOTER
+   ========================================================== */
+      footer {
+        background: var(--ink);
+        color: rgba(255, 255, 255, 0.72);
+        padding: 80px 0 30px;
+        font-size: 0.92rem;
+      }
+      .fgrid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+        gap: 50px;
+        padding-bottom: 50px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      footer h4 {
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: 1.3rem;
+        color: #fff;
+        margin-bottom: 16px;
+      }
+      footer .logo {
+        color: #fff;
+        margin-bottom: 16px;
+      }
+      footer ul {
+        list-style: none;
+      }
+      footer li {
+        margin-bottom: 8px;
+      }
+      footer a {
+        transition:
+          color 0.3s,
+          padding-left 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      footer a:hover {
+        color: var(--brass-2);
+      }
+      footer li a:hover {
+        padding-left: 10px;
+      }
+      .copy {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 26px;
+        font-size: 0.82rem;
+      }
+
+      /* ==========================================================
+   10. SCROLL ANIMATION (elements fade up when they enter view)
+   ========================================================== */
+      .reveal {
+        opacity: 0;
+        transform: translateY(34px);
+        transition:
+          opacity 1s,
+          transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .reveal.in {
+        opacity: 1;
+        transform: none;
+      }
+      .d1 {
+        transition-delay: 0.15s;
+      }
+      .d2 {
+        transition-delay: 0.3s;
+      }
+      /* Photo wipe: image is uncovered from top to bottom while it settles */
+      .ph.wipe {
+        clip-path: inset(0 0 100% 0);
+        transition: clip-path 1.4s cubic-bezier(0.7, 0, 0.2, 1);
+      }
+      .ph.wipe.in {
+        clip-path: inset(0);
+      }
+      .ph.wipe img {
+        transform: scale(1.3);
+      }
+      .ph.wipe.in img {
+        transform: none;
+      }
+      /* Section headings get a brass line that draws itself */
+      .head h2::after {
+        content: "";
+        display: block;
+        width: 0;
+        height: 1px;
+        background: var(--brass);
+        margin: 22px auto 0;
+        transition: width 1.2s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .head.in h2::after {
+        width: 70px;
+      }
+      /* Drawer links slide in one after another */
+      .drawer li {
+        opacity: 0;
+        transform: translateX(30px);
+        transition:
+          opacity 0.6s,
+          transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .drawer.open li {
+        opacity: 1;
+        transform: none;
+        transition-delay: calc(0.2s + var(--i, 0) * 0.08s);
+      }
+
+      /* ==========================================================
+   11. RESPONSIVE
+   ========================================================== */
+      @media (max-width: 960px) {
+        nav {
+          display: none;
+        } /* desktop nav hidden — drawer takes over */
+        .burger {
+          display: flex;
+        }
+        section {
+          padding: 80px 0;
+        }
+        .fgrid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 520px) {
+        .logo {
+          font-size: 1.35rem;
+        }
+        .btn {
+          padding: 11px 18px;
+          font-size: 0.74rem;
+        }
+        .fgrid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+        .reveal {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* ==========================================================
+   ROOMS PAGE — banner
+   ========================================================== */
+      @keyframes zoom {
+        from {
+          transform: scale(1.16);
+        }
+        to {
+          transform: scale(1);
+        }
+      }
+      @keyframes up {
+        to {
+          transform: none;
+        }
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .btn-white {
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        color: #fff;
+      }
+      .btn-white::before {
+        background: #fff;
+      }
+      .btn-white:hover {
+        color: var(--ink);
+      }
+      .page-hero {
+        position: relative;
+        min-height: 62vh;
+        display: flex;
+        align-items: flex-end;
+        padding: 0;
+        color: #fff;
+        background: var(--ink);
+        overflow: hidden;
+      }
+      .page-hero .bg {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, #1b4039, #12302b);
+      }
+      .page-hero .bg img {
+        animation: zoom 22s ease-out both;
+      }
+      .page-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(
+            90deg,
+            rgba(10, 26, 23, 0.75),
+            rgba(10, 26, 23, 0.2) 70%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(10, 26, 23, 0.45),
+            transparent 35%,
+            rgba(10, 26, 23, 0.45)
+          );
+      }
+      .page-hero .wrap {
+        position: relative;
+        z-index: 2;
+        padding: 160px 0 70px;
+      }
+      .page-hero h1 {
+        font-size: clamp(3.2rem, 7.5vw, 6rem);
+        font-weight: 400;
+      }
+      .page-hero h1 .w {
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: top;
+        padding: 0 0.1em 0.14em;
+      }
+      .page-hero h1 .w i {
+        display: inline-block;
+        font-style: normal;
+        transform: translateY(115%);
+        animation: up 1.5s 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+      }
+      .page-hero p {
+        margin-top: 14px;
+        font-size: 1.15rem;
+        max-width: 34ch;
+        color: rgba(255, 255, 255, 0.85);
+        opacity: 0;
+        animation: fade 1.2s 1s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+      }
+
+      /* ==========================================================
+   ROOMS PAGE — sticky room switcher
+   ========================================================== */
+      .jump {
+        position: sticky;
+        top: 68px;
+        z-index: 40;
+        background: var(--paper);
+        border-bottom: 1px solid rgba(18, 48, 43, 0.12);
+      }
+      .jump .wrap {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .jump .wrap::-webkit-scrollbar {
+        display: none;
+      }
+      .jump a {
+        position: relative;
+        flex: none;
+        padding: 18px 22px;
+        font-size: 0.78rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+        transition: color 0.4s;
+      }
+      .jump a::after {
+        content: "";
+        position: absolute;
+        left: 22px;
+        right: 22px;
+        bottom: 0;
+        height: 2px;
+        background: var(--brass);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .jump a:hover,
+      .jump a.on {
+        color: var(--ink);
+      }
+      .jump a:hover::after,
+      .jump a.on::after {
+        transform: scaleX(1);
+      }
+
+      /* ==========================================================
+   ROOMS PAGE — one section per room
+   ========================================================== */
+      .room-sec {
+        scroll-margin-top: 68px;
+      }
+      .tint {
+        background: var(--stone);
+      }
+      .room {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 80px;
+        align-items: center;
+      }
+      .room.flip .gal {
+        order: 2;
+      }
+      .gal {
+        min-width: 0;
+      }
+
+      /* Photo slider: swipe with a finger, or use the arrow buttons */
+      .slider {
+        aspect-ratio: 4/3;
+      }
+      .slides {
+        display: flex;
+        height: 100%;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .slides::-webkit-scrollbar {
+        display: none;
+      }
+      .slide {
+        position: relative;
+        flex: 0 0 100%;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+      }
+      .slide::before {
+        content: "Photo " attr(data-n);
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-family: var(--serif);
+        font-size: 1.6rem;
+        color: rgba(18, 48, 43, 0.35);
+      }
+      .slide img {
+        position: relative;
+        z-index: 1;
+        transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .slider:hover .slide img {
+        transform: scale(1.04);
+      }
+      .count,
+      .nav {
+        position: absolute;
+        bottom: 0;
+        z-index: 3;
+        height: 56px;
+        background: rgba(18, 48, 43, 0.9);
+        color: #fff;
+      }
+      .count {
+        left: 0;
+        display: flex;
+        align-items: center;
+        padding: 0 24px;
+        font-size: 0.8rem;
+        letter-spacing: 0.16em;
+      }
+      .nav {
+        width: 56px;
+        border: 0;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition: background 0.4s;
+      }
+      .nav:hover {
+        background: var(--brass);
+      }
+      .nav.next {
+        right: 0;
+      }
+      .nav.prev {
+        right: 56px;
+      }
+      .nav .arr {
+        width: 20px;
+      }
+      .nav:hover .arr {
+        width: 28px;
+      }
+      .nav.prev .arr {
+        transform: scaleX(-1);
+      }
+      .dots {
+        display: flex;
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .dots button {
+        position: relative;
+        flex: 1;
+        height: 16px;
+        border: 0;
+        background: none;
+        cursor: pointer;
+      }
+      .dots button::before,
+      .dots button::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 6px;
+        height: 3px;
+      }
+      .dots button::before {
+        background: rgba(18, 48, 43, 0.18);
+      }
+      .dots button::after {
+        background: var(--brass);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .dots button.on::after {
+        transform: scaleX(1);
+      }
+
+      /* Room details */
+      .info h2 {
+        font-size: clamp(2.2rem, 4vw, 3.3rem);
+        margin-bottom: 14px;
+      }
+      .desc {
+        color: var(--muted);
+        max-width: 44ch;
+        margin-bottom: 26px;
+      }
+      .price {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+      .price b {
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: 3.2rem;
+        line-height: 1;
+        color: var(--ink);
+      }
+      .price span {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .specs {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        padding: 18px 0;
+        margin-bottom: 22px;
+        border-top: 1px solid rgba(18, 48, 43, 0.16);
+        border-bottom: 1px solid rgba(18, 48, 43, 0.16);
+      }
+      .specs small {
+        display: block;
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .specs strong {
+        font-weight: 400;
+        font-size: 0.95rem;
+      }
+      .rates {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 24px;
+        font-size: 0.95rem;
+      }
+      .rates td {
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(18, 48, 43, 0.1);
+      }
+      .rates td:last-child {
+        text-align: right;
+        font-family: var(--serif);
+        font-size: 1.3rem;
+        color: var(--ink);
+      }
+      .amen {
+        list-style: none;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 24px;
+        margin-bottom: 32px;
+        font-size: 0.95rem;
+      }
+      .amen li {
+        position: relative;
+        padding-left: 20px;
+      }
+      .amen li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.85em;
+        width: 10px;
+        height: 1px;
+        background: var(--brass);
+      }
+      .btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+
+      /* Closing band */
+      .band {
+        background: var(--ink);
+        color: #fff;
+        text-align: center;
+        padding: 100px 0;
+      }
+      .band h2 {
+        font-size: clamp(2rem, 4vw, 3rem);
+        margin-bottom: 14px;
+      }
+      .band p {
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 30px;
+      }
+
+      @media (max-width: 960px) {
+        .room {
+          grid-template-columns: 1fr;
+          gap: 40px;
+        }
+        .room.flip .gal {
+          order: 0;
+        }
+        .specs {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 520px) {
+        .amen {
+          grid-template-columns: 1fr;
+        }
+        .nav,
+        .count {
+          height: 48px;
+        }
+        .nav {
+          width: 48px;
+        }
+        .nav.prev {
+          right: 48px;
+        }
+        .btns .btn {
+          flex: 1 1 auto;
+          justify-content: center;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .page-hero h1 .w i {
+          transform: none;
+        }
+        .page-hero p {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress" id="bar"></div>
+    <!-- scroll progress line -->
+
+    <!-- ================= HEADER ================= -->
+    <header id="top">
+      <div class="wrap bar">
+        <!-- Logo + hotel name (far left) -->
+        <a href="index.html" class="logo">
+          <span class="mark ph"
+            ><img
+              src="/Atimonan Grace Resort Badge.png"
+              alt="Grace Resort logo"
+          /></span>
+          <!-- ADD LOGO HERE -->
+          Grace Resort
+        </a>
+
+        <!-- Desktop navigation (each link is its own page) -->
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="rooms.html" class="active">Rooms</a></li>
+            <li><a href="accommodation.html">Accommodation</a></li>
+            <li><a href="pool.html">Pool</a></li>
+            <li><a href="events.html">Events</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="location.html">Location</a></li>
+          </ul>
+        </nav>
+
+        <!-- Right side: Book Now (+ hamburger on mobile) -->
+        <div class="actions">
+          <a href="#" class="btn btn-gold">Book Now</a>
+          <button class="burger" id="openMenu" aria-label="Open menu">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= MOBILE DRAWER ================= -->
+    <div class="overlay" id="overlay"></div>
+    <aside class="drawer" id="drawer" aria-label="Mobile menu">
+      <button class="close" id="closeMenu" aria-label="Close menu">
+        &times;
+      </button>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="rooms.html">Rooms</a></li>
+        <li><a href="accommodation.html">Accommodation</a></li>
+        <li><a href="pool.html">Pool</a></li>
+        <li><a href="events.html">Events</a></li>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="location.html">Location</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <!-- ================= PAGE BANNER ================= -->
+      <section class="page-hero">
+        <div class="bg">
+          <img
+            src="/rooms/Holiday Inn & Suites Rayong City Centre, Rayong.jpg"
+            alt="Rooms banner"
+          />
+        </div>
+        <!-- ADD IMAGE: banner photo -->
+        <div class="wrap">
+          <h1>
+            <span class="w"><i>Our Rooms</i></span>
+          </h1>
+          <p>Five rooms, one standard of calm.</p>
+        </div>
+      </section>
+
+      <!-- ================= ROOM SWITCHER (sticky) ================= -->
+      <div class="jump" role="navigation" aria-label="Rooms">
+        <div class="wrap">
+          <a href="#room-1">Standard Room</a>
+          <a href="#room-2">Deluxe Room</a>
+          <a href="#room-3">Family Room</a>
+          <a href="#room-4">Junior Suite</a>
+          <a href="#room-5">Signature Suite</a>
+        </div>
+      </div>
+
+      <!-- ================= ROOM 1: STANDARD ROOM ================= -->
+      <section class="room-sec" id="room-1">
+        <div class="wrap room">
+          <!-- Photo slider (7 photos) -->
+          <div class="gal">
+            <div class="slider ph" data-slider>
+              <div class="slides">
+                <div class="slide" data-n="1">
+                  <img
+                    src="/rooms/1055531231385926873.jpg"
+                    alt="Standard Room photo 1"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 1 photo 1 -->
+                <div class="slide" data-n="2">
+                  <img
+                    src="/rooms/1073967842406156475.jpg"
+                    alt="Standard Room photo 2"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 1 photo 2 -->
+                <div class="slide" data-n="3">
+                  <img
+                    src="/rooms/1111404014326896105.jpg"
+                    alt="Standard Room photo 3"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 1 photo 3 -->
+                <div class="slide" data-n="4">
+                  <img
+                    src="/rooms/205124958014935574.jpg"
+                    alt="Standard Room photo 4"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 1 photo 4 -->
+                <div class="slide" data-n="5">
+                  <img
+                    src="/rooms/226587424994808279.jpg"
+                    alt="Standard Room photo 5"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 1 photo 5 -->
+                <div class="slide" data-n="6">
+                  <img
+                    src="/rooms/28 Unique Places to Stay in the Mississippi Delta - This Is My South.jpg"
+                    alt="Standard Room photo 6"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 1 photo 6 -->
+                <div class="slide" data-n="7">
+                  <img
+                    src="/rooms/333759022402946905 (1).jpg"
+                    alt="Standard Room photo 7"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 1 photo 7 -->
+              </div>
+              <div class="count">1 / 7</div>
+              <button class="nav prev" aria-label="Previous photo">
+                <i class="arr"></i>
+              </button>
+              <button class="nav next" aria-label="Next photo">
+                <i class="arr"></i>
+              </button>
+            </div>
+            <div class="dots"></div>
+          </div>
+
+          <!-- Room details -->
+          <div class="info reveal">
+            <h2>Standard Room</h2>
+            <p class="desc">
+              A calm, compact room for one or two, with everything within reach.
+            </p>
+            <div class="price"><b>$89</b><span>per night, from</span></div>
+            <div class="specs">
+              <div><small>Guests</small><strong>2</strong></div>
+              <div><small>Bed</small><strong>1 queen bed</strong></div>
+              <div><small>Size</small><strong>22 m²</strong></div>
+              <div><small>View</small><strong>Garden</strong></div>
+            </div>
+            <!-- Rates -->
+            <table class="rates">
+              <tr>
+                <td>Weekdays (Sun to Thu)</td>
+                <td>$89</td>
+              </tr>
+              <tr>
+                <td>Weekends (Fri and Sat)</td>
+                <td>$109</td>
+              </tr>
+              <tr>
+                <td>Weekly stay (7 nights)</td>
+                <td>$549</td>
+              </tr>
+            </table>
+            <ul class="amen">
+              <li>Free Wi-Fi</li>
+              <li>Work desk</li>
+              <li>Rain shower</li>
+              <li>Smart TV</li>
+              <li>Air conditioning</li>
+              <li>Free coffee and tea</li>
+            </ul>
+            <div class="btns">
+              <a href="#" class="btn btn-gold">Reserve Now</a>
+              <a href="#room-2" class="btn btn-line"
+                >Next Room <i class="arr"></i
+              ></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ROOM 2: DELUXE ROOM ================= -->
+      <section class="room-sec tint" id="room-2">
+        <div class="wrap room flip">
+          <!-- Photo slider (7 photos) -->
+          <div class="gal">
+            <div class="slider ph" data-slider>
+              <div class="slides">
+                <div class="slide" data-n="1">
+                  <img
+                    src="/rooms/350366046001279834.jpg"
+                    alt="Deluxe Room photo 1"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 2 photo 1 -->
+                <div class="slide" data-n="2">
+                  <img
+                    src="/rooms/376965431318589540.jpg"
+                    alt="Deluxe Room photo 2"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 2 photo 2 -->
+                <div class="slide" data-n="3">
+                  <img
+                    src="/rooms/405464772722388064.jpg"
+                    alt="Deluxe Room photo 3"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 2 photo 3 -->
+                <div class="slide" data-n="4">
+                  <img
+                    src="/rooms/440508407324623637 (1).jpg"
+                    alt="Deluxe Room photo 4"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 2 photo 4 -->
+                <div class="slide" data-n="5">
+                  <img
+                    src="/rooms/445434219392788875.jpg"
+                    alt="Deluxe Room photo 5"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 2 photo 5 -->
+                <div class="slide" data-n="6">
+                  <img
+                    src="/rooms/470274386107577363 (1).jpg"
+                    alt="Deluxe Room photo 6"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 2 photo 6 -->
+                <div class="slide" data-n="7">
+                  <img
+                    src="/rooms/511228995185200650.jpg"
+                    alt="Deluxe Room photo 7"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 2 photo 7 -->
+              </div>
+              <div class="count">1 / 7</div>
+              <button class="nav prev" aria-label="Previous photo">
+                <i class="arr"></i>
+              </button>
+              <button class="nav next" aria-label="Next photo">
+                <i class="arr"></i>
+              </button>
+            </div>
+            <div class="dots"></div>
+          </div>
+
+          <!-- Room details -->
+          <div class="info reveal">
+            <h2>Deluxe Room</h2>
+            <p class="desc">
+              More space, a softer bed, and a window worth looking out of.
+            </p>
+            <div class="price"><b>$129</b><span>per night, from</span></div>
+            <div class="specs">
+              <div><small>Guests</small><strong>2</strong></div>
+              <div><small>Bed</small><strong>1 king bed</strong></div>
+              <div><small>Size</small><strong>28 m²</strong></div>
+              <div><small>View</small><strong>Courtyard</strong></div>
+            </div>
+            <!-- Rates -->
+            <table class="rates">
+              <tr>
+                <td>Weekdays (Sun to Thu)</td>
+                <td>$129</td>
+              </tr>
+              <tr>
+                <td>Weekends (Fri and Sat)</td>
+                <td>$155</td>
+              </tr>
+              <tr>
+                <td>Weekly stay (7 nights)</td>
+                <td>$799</td>
+              </tr>
+            </table>
+            <ul class="amen">
+              <li>Free Wi-Fi</li>
+              <li>Work desk</li>
+              <li>Rain shower</li>
+              <li>Smart TV</li>
+              <li>Mini fridge</li>
+              <li>Breakfast included</li>
+            </ul>
+            <div class="btns">
+              <a href="#" class="btn btn-gold">Reserve Now</a>
+              <a href="#room-3" class="btn btn-line"
+                >Next Room <i class="arr"></i
+              ></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ROOM 3: FAMILY ROOM ================= -->
+      <section class="room-sec" id="room-3">
+        <div class="wrap room">
+          <!-- Photo slider (7 photos) -->
+          <div class="gal">
+            <div class="slider ph" data-slider>
+              <div class="slides">
+                <div class="slide" data-n="1">
+                  <img
+                    src="/rooms/527976756322994391.jpg"
+                    alt="Family Room photo 1"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 3 photo 1 -->
+                <div class="slide" data-n="2">
+                  <img
+                    src="/rooms/530861874805425062.jpg"
+                    alt="Family Room photo 2"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 3 photo 2 -->
+                <div class="slide" data-n="3">
+                  <img
+                    src="/rooms/531706299740755298.jpg"
+                    alt="Family Room photo 3"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 3 photo 3 -->
+                <div class="slide" data-n="4">
+                  <img
+                    src="/rooms/58124651422541897.jpg"
+                    alt="Family Room photo 4"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 3 photo 4 -->
+                <div class="slide" data-n="5">
+                  <img
+                    src="/rooms/587579082635313710.jpg"
+                    alt="Family Room photo 5"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 3 photo 5 -->
+                <div class="slide" data-n="6">
+                  <img
+                    src="/rooms/721350065292886774.jpg"
+                    alt="Family Room photo 6"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 3 photo 6 -->
+                <div class="slide" data-n="7">
+                  <img
+                    src="/rooms/754212268823874517.jpg"
+                    alt="Family Room photo 7"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 3 photo 7 -->
+              </div>
+              <div class="count">1 / 7</div>
+              <button class="nav prev" aria-label="Previous photo">
+                <i class="arr"></i>
+              </button>
+              <button class="nav next" aria-label="Next photo">
+                <i class="arr"></i>
+              </button>
+            </div>
+            <div class="dots"></div>
+          </div>
+
+          <!-- Room details -->
+          <div class="info reveal">
+            <h2>Family Room</h2>
+            <p class="desc">
+              Room for everyone: two beds, a sitting corner, and space to spread
+              out.
+            </p>
+            <div class="price"><b>$169</b><span>per night, from</span></div>
+            <div class="specs">
+              <div><small>Guests</small><strong>4</strong></div>
+              <div><small>Bed</small><strong>2 queen beds</strong></div>
+              <div><small>Size</small><strong>36 m²</strong></div>
+              <div><small>View</small><strong>Garden</strong></div>
+            </div>
+            <!-- Rates -->
+            <table class="rates">
+              <tr>
+                <td>Weekdays (Sun to Thu)</td>
+                <td>$169</td>
+              </tr>
+              <tr>
+                <td>Weekends (Fri and Sat)</td>
+                <td>$199</td>
+              </tr>
+              <tr>
+                <td>Weekly stay (7 nights)</td>
+                <td>$1049</td>
+              </tr>
+            </table>
+            <ul class="amen">
+              <li>Free Wi-Fi</li>
+              <li>Sitting area</li>
+              <li>Bath and shower</li>
+              <li>Smart TV</li>
+              <li>Mini fridge</li>
+              <li>Breakfast included</li>
+            </ul>
+            <div class="btns">
+              <a href="#" class="btn btn-gold">Reserve Now</a>
+              <a href="#room-4" class="btn btn-line"
+                >Next Room <i class="arr"></i
+              ></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ROOM 4: JUNIOR SUITE ================= -->
+      <section class="room-sec tint" id="room-4">
+        <div class="wrap room flip">
+          <!-- Photo slider (7 photos) -->
+          <div class="gal">
+            <div class="slider ph" data-slider>
+              <div class="slides">
+                <div class="slide" data-n="1">
+                  <img
+                    src="/rooms/841610249140026729.jpg"
+                    alt="Junior Suite photo 1"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 4 photo 1 -->
+                <div class="slide" data-n="2">
+                  <img
+                    src="/rooms/901282944153885654.jpg"
+                    alt="Junior Suite photo 2"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 4 photo 2 -->
+                <div class="slide" data-n="3">
+                  <img
+                    src="/rooms/901282944153885654.jpg"
+                    alt="Junior Suite photo 3"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 4 photo 3 -->
+                <div class="slide" data-n="4">
+                  <img
+                    src="/rooms/901282944153885762.jpg"
+                    alt="Junior Suite photo 4"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 4 photo 4 -->
+                <div class="slide" data-n="5">
+                  <img src="/rooms/Airbnb.jpg" alt="Junior Suite photo 5" />
+                </div>
+                <!-- ADD IMAGE: Room 4 photo 5 -->
+                <div class="slide" data-n="6">
+                  <img
+                    src="/rooms/Bedroom Guest Room Five Star Hotel, Bedroom, Guest Room, Hotel Background Image And Wallpaper for Free Download.jpg"
+                    alt="Junior Suite photo 6"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 4 photo 6 -->
+                <div class="slide" data-n="7">
+                  <img
+                    src="/rooms/Gallery image of this property.jpg"
+                    alt="Junior Suite photo 7"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 4 photo 7 -->
+              </div>
+              <div class="count">1 / 7</div>
+              <button class="nav prev" aria-label="Previous photo">
+                <i class="arr"></i>
+              </button>
+              <button class="nav next" aria-label="Next photo">
+                <i class="arr"></i>
+              </button>
+            </div>
+            <div class="dots"></div>
+          </div>
+
+          <!-- Room details -->
+          <div class="info reveal">
+            <h2>Junior Suite</h2>
+            <p class="desc">
+              A separate sitting area and a deep bath, made for longer stays.
+            </p>
+            <div class="price"><b>$219</b><span>per night, from</span></div>
+            <div class="specs">
+              <div><small>Guests</small><strong>3</strong></div>
+              <div><small>Bed</small><strong>King bed + sofa bed</strong></div>
+              <div><small>Size</small><strong>44 m²</strong></div>
+              <div><small>View</small><strong>Courtyard</strong></div>
+            </div>
+            <!-- Rates -->
+            <table class="rates">
+              <tr>
+                <td>Weekdays (Sun to Thu)</td>
+                <td>$219</td>
+              </tr>
+              <tr>
+                <td>Weekends (Fri and Sat)</td>
+                <td>$249</td>
+              </tr>
+              <tr>
+                <td>Weekly stay (7 nights)</td>
+                <td>$1349</td>
+              </tr>
+            </table>
+            <ul class="amen">
+              <li>Free Wi-Fi</li>
+              <li>Lounge area</li>
+              <li>Soaking tub</li>
+              <li>Smart TV</li>
+              <li>Coffee machine</li>
+              <li>Breakfast included</li>
+            </ul>
+            <div class="btns">
+              <a href="#" class="btn btn-gold">Reserve Now</a>
+              <a href="#room-5" class="btn btn-line"
+                >Next Room <i class="arr"></i
+              ></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ROOM 5: SIGNATURE SUITE ================= -->
+      <section class="room-sec" id="room-5">
+        <div class="wrap room">
+          <!-- Photo slider (7 photos) -->
+          <div class="gal">
+            <div class="slider ph" data-slider>
+              <div class="slides">
+                <div class="slide" data-n="1">
+                  <img
+                    src="/rooms/Holiday Inn & Suites Rayong City Centre, Rayong.jpg"
+                    alt="Signature Suite photo 1"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 5 photo 1 -->
+                <div class="slide" data-n="2">
+                  <img
+                    src="/rooms/Hotel Fasano BH - Directa.jpg"
+                    alt="Signature Suite photo 2"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 5 photo 2 -->
+                <div class="slide" data-n="3">
+                  <img
+                    src="/rooms/Hotel Near MCI _ Kansas City Airport Marriott.jpg"
+                    alt="Signature Suite photo 3"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 5 photo 3 -->
+                <div class="slide" data-n="4">
+                  <img
+                    src="/rooms/Hotel The Rise.jpg"
+                    alt="Signature Suite photo 4"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 5 photo 4 -->
+                <div class="slide" data-n="5">
+                  <img src="/rooms/Hotels.jpg" alt="Signature Suite photo 5" />
+                </div>
+                <!-- ADD IMAGE: Room 5 photo 5 -->
+                <div class="slide" data-n="6">
+                  <img
+                    src="/rooms/These are the most luxurious hotels in the world.jpg"
+                    alt="Signature Suite photo 6"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 5 photo 6 -->
+                <div class="slide" data-n="7">
+                  <img
+                    src="/rooms/These are the most luxurious hotels in the world.jpg"
+                    alt="Signature Suite photo 7"
+                  />
+                </div>
+                <!-- ADD IMAGE: Room 5 photo 7 -->
+              </div>
+              <div class="count">1 / 7</div>
+              <button class="nav prev" aria-label="Previous photo">
+                <i class="arr"></i>
+              </button>
+              <button class="nav next" aria-label="Next photo">
+                <i class="arr"></i>
+              </button>
+            </div>
+            <div class="dots"></div>
+          </div>
+
+          <!-- Room details -->
+          <div class="info reveal">
+            <h2>Signature Suite</h2>
+            <p class="desc">
+              Our finest room, with the most space and a private terrace.
+            </p>
+            <div class="price"><b>$299</b><span>per night, from</span></div>
+            <div class="specs">
+              <div><small>Guests</small><strong>4</strong></div>
+              <div><small>Bed</small><strong>King bed + lounge</strong></div>
+              <div><small>Size</small><strong>62 m²</strong></div>
+              <div><small>View</small><strong>Panoramic</strong></div>
+            </div>
+            <!-- Rates -->
+            <table class="rates">
+              <tr>
+                <td>Weekdays (Sun to Thu)</td>
+                <td>$299</td>
+              </tr>
+              <tr>
+                <td>Weekends (Fri and Sat)</td>
+                <td>$339</td>
+              </tr>
+              <tr>
+                <td>Weekly stay (7 nights)</td>
+                <td>$1849</td>
+              </tr>
+            </table>
+            <ul class="amen">
+              <li>Free Wi-Fi</li>
+              <li>Private terrace</li>
+              <li>Soaking tub</li>
+              <li>Smart TV</li>
+              <li>Coffee machine</li>
+              <li>Room service</li>
+            </ul>
+            <div class="btns">
+              <a href="#" class="btn btn-gold">Reserve Now</a>
+              <a href="#room-1" class="btn btn-line"
+                >Next Room <i class="arr"></i
+              ></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CLOSING BAND ================= -->
+      <section class="band">
+        <div class="wrap reveal">
+          <h2>Not sure which room fits?</h2>
+          <p>Tell us your dates and we will suggest one.</p>
+          <a href="#" class="btn btn-gold">Book Now</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer>
+      <div class="wrap">
+        <div class="fgrid">
+          <div>
+            <a href="index.html" class="logo"
+              ><span class="mark ph"
+                ><img
+                  src="/Atimonan Grace Resort Badge.png"
+                  alt="Grace Resort logo" /></span
+              >Grace Resort</a
+            >
+            <!-- ADD LOGO HERE -->
+            <p>Rest, composed.</p>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <ul>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="rooms.html">Rooms</a></li>
+              <li><a href="accommodation.html">Accommodation</a></li>
+              <li><a href="events.html">Events</a></li>
+              <li><a href="about.html">About Us</a></li>
+              <li><a href="location.html">Location</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <ul>
+              <li>Your street address</li>
+              <li>Your city, country</li>
+              <li><a href="tel:">+00 000 000 0000</a></li>
+              <li><a href="mailto:">hello@Grace Resort.com</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Follow</h4>
+            <ul>
+              <li><a href="#">Facebook</a></li>
+              <li><a href="#">Instagram</a></li>
+              <li><a href="#">Tripadvisor</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="copy">
+          <span>&copy; 2026 Grace Resort Hotel. All rights reserved.</span>
+          <span
+            ><a href="#">Policy</a> &nbsp;|&nbsp; <a href="#">Terms</a></span
+          >
+        </div>
+      </div>
+    </footer>
+
+    <!-- ================= SCRIPTS ================= -->
+    <script>
+      // Header turns solid after scrolling + scroll progress line
+      const header = document.querySelector("header"),
+        bar = document.getElementById("bar");
+      const onScroll = () => {
+        const y = scrollY,
+          max = document.documentElement.scrollHeight - innerHeight;
+        header.classList.toggle("scrolled", y > 40);
+        bar.style.transform = "scaleX(" + (max > 0 ? y / max : 0) + ")";
+      };
+      onScroll();
+      addEventListener("scroll", onScroll, { passive: true });
+
+      // Mobile drawer open / close
+      const drawer = document.getElementById("drawer"),
+        overlay = document.getElementById("overlay");
+      const toggle = (open) => {
+        drawer.classList.toggle("open", open);
+        overlay.classList.toggle("show", open);
+      };
+      document.getElementById("openMenu").onclick = () => toggle(true);
+      document.getElementById("closeMenu").onclick = () => toggle(false);
+      overlay.onclick = () => toggle(false);
+      drawer
+        .querySelectorAll("a")
+        .forEach((a) => (a.onclick = () => toggle(false)));
+      addEventListener("keydown", (e) => e.key === "Escape" && toggle(false));
+      drawer
+        .querySelectorAll("li")
+        .forEach((li, i) => li.style.setProperty("--i", i));
+
+      // Photo sliders: arrows, counter and progress dashes (finger swipe works natively)
+      document.querySelectorAll("[data-slider]").forEach((box) => {
+        const track = box.querySelector(".slides"),
+          n = track.children.length;
+        const count = box.querySelector(".count"),
+          dots = box.parentElement.querySelector(".dots");
+        const idx = () => Math.round(track.scrollLeft / track.clientWidth);
+        const go = (i) =>
+          track.scrollTo({
+            left: ((i + n) % n) * track.clientWidth,
+            behavior: "smooth",
+          });
+        for (let i = 0; i < n; i++) {
+          const d = document.createElement("button");
+          d.setAttribute("aria-label", "Photo " + (i + 1));
+          d.onclick = () => go(i);
+          dots.appendChild(d);
+        }
+        const update = () => {
+          const i = idx();
+          count.textContent = i + 1 + " / " + n;
+          [...dots.children].forEach((d, k) =>
+            d.classList.toggle("on", k === i),
+          );
+        };
+        box.querySelector(".next").onclick = () => go(idx() + 1);
+        box.querySelector(".prev").onclick = () => go(idx() - 1);
+        track.addEventListener("scroll", update, { passive: true });
+        update();
+      });
+
+      // Scroll animation: reveal elements as they enter the screen
+      const io = new IntersectionObserver(
+        (es) =>
+          es.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("in");
+              io.unobserve(e.target);
+            }
+          }),
+        { threshold: 0.15 },
+      );
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+      // Photo wipe trigger: watch the photo's parent (the photo itself is clipped, so it can't report when it is on screen)
+      const wipeIO = new IntersectionObserver(
+        (es) =>
+          es.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target
+                .querySelectorAll(":scope > .wipe")
+                .forEach((p) => p.classList.add("in"));
+              wipeIO.unobserve(e.target);
+            }
+          }),
+        { threshold: 0.15 },
+      );
+      document.querySelectorAll(".slider").forEach((el) => {
+        el.classList.add("wipe");
+        wipeIO.observe(el.parentElement);
+      });
+
+      // Highlight the current room in the sticky switcher
+      const links = [...document.querySelectorAll(".jump a")];
+      const spy = new IntersectionObserver(
+        (es) =>
+          es.forEach((e) => {
+            if (e.isIntersecting)
+              links.forEach((a) =>
+                a.classList.toggle(
+                  "on",
+                  a.getAttribute("href") === "#" + e.target.id,
+                ),
+              );
+          }),
+        { rootMargin: "-45% 0px -50% 0px" },
+      );
+      document.querySelectorAll(".room-sec").forEach((sec) => spy.observe(sec));
+    </script>
+  </body>
+</html>

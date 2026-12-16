@@ -1,0 +1,1453 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pool</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ==========================================================
+   1. DESIGN TOKENS — change colors / fonts here
+   ========================================================== */
+      :root {
+        --ink: #12302b; /* deep forest teal (header, footer, dark sections) */
+        --ink-2: #1b4039; /* lighter teal for hovers */
+        --paper: #f8f6f2; /* soft ivory background */
+        --stone: #e9e4db; /* section tint */
+        --brass: #b08d57; /* accent / Book Now */
+        --brass-2: #c4a26c;
+        --text: #25302d;
+        --muted: #6b7773;
+        --serif: "Cormorant Garamond", Georgia, serif;
+        --sans: "Jost", system-ui, sans-serif;
+        --header-h: 76px;
+      }
+
+      /* ==========================================================
+   2. BASE / RESET
+   ========================================================== */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: var(--sans);
+        font-weight: 300;
+        color: var(--text);
+        background: var(--paper);
+        line-height: 1.7;
+        overflow-x: hidden;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      img[src=""] {
+        visibility: hidden;
+      } /* keeps boxes clean until you add photos */
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--serif);
+        font-weight: 500;
+        line-height: 1.1;
+        letter-spacing: 0.01em;
+      }
+      :focus-visible {
+        outline: 2px solid var(--brass);
+        outline-offset: 3px;
+      }
+      .wrap {
+        width: min(1180px, 92%);
+        margin-inline: auto;
+      }
+      section {
+        padding: 110px 0;
+      }
+
+      /* Photo box — square corners, never a circle. Aspect ratio is set per use. */
+      .ph {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #d8d1c3, #bfb7a6);
+      }
+
+      /* Buttons */
+      .btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 30px;
+        font-size: 0.8rem;
+        font-weight: 400;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        overflow: hidden;
+        isolation: isolate;
+        transition:
+          color 0.5s,
+          box-shadow 0.5s,
+          transform 0.5s;
+      }
+      .btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        transform: translateY(101%);
+        transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+      } /* fill sweeps up on hover */
+      .btn:hover::before {
+        transform: none;
+      }
+      .btn:hover {
+        transform: translateY(-3px);
+      }
+      .btn-gold {
+        background: var(--brass);
+        color: #fff;
+      }
+      .btn-gold::before {
+        background: var(--ink);
+      }
+      .btn-gold:hover {
+        box-shadow: 0 14px 30px rgba(176, 141, 87, 0.38);
+      }
+      header.scrolled .btn-gold::before {
+        background: #fff;
+      }
+      header.scrolled .btn-gold:hover {
+        color: var(--ink);
+      }
+      .btn-line {
+        border: 1px solid var(--ink);
+        color: var(--ink);
+      }
+      .btn-line::before {
+        background: var(--ink);
+      }
+      .btn-line:hover {
+        color: #fff;
+        box-shadow: 0 14px 30px rgba(18, 48, 43, 0.22);
+      }
+      .arr {
+        position: relative;
+        width: 24px;
+        height: 1px;
+        background: currentColor;
+        transition: width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+      } /* arrow that stretches on hover */
+      .arr::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: -3px;
+        width: 7px;
+        height: 7px;
+        border-top: 1px solid currentColor;
+        border-right: 1px solid currentColor;
+        transform: rotate(45deg);
+      }
+      .btn:hover .arr {
+        width: 42px;
+      }
+      .link {
+        position: relative;
+        font-size: 0.8rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        padding-bottom: 7px;
+      }
+      .link::before,
+      .link::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 1px;
+      }
+      .link::before {
+        background: rgba(176, 141, 87, 0.4);
+      }
+      .link::after {
+        background: var(--brass);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .link:hover::after {
+        transform: scaleX(1);
+      }
+      .progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: var(--brass-2);
+        transform: scaleX(0);
+        transform-origin: left;
+        z-index: 80;
+      } /* scroll progress line */
+
+      /* ==========================================================
+   3. HEADER + NAVIGATION
+   ========================================================== */
+      header {
+        position: fixed;
+        inset: 0 0 auto 0;
+        height: var(--header-h);
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        transition:
+          background 0.4s,
+          box-shadow 0.4s,
+          height 0.4s,
+          transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+        color: #fff;
+      }
+      header.scrolled {
+        background: var(--ink);
+        box-shadow: 0 6px 30px rgba(0, 0, 0, 0.18);
+        --header-h: 68px;
+        height: 68px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+
+      /* Logo (far left) — put your logo image in the src, it sizes itself */
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--serif);
+        font-size: 1.7rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+      }
+      .logo .mark {
+        width: 40px;
+        height: 40px;
+        flex: none;
+        background: transparent;
+      }
+      .logo .mark img {
+        object-fit: contain;
+      }
+
+      /* Desktop navigation */
+      nav ul {
+        display: flex;
+        gap: 38px;
+        list-style: none;
+      }
+      @media (max-width: 1280px) {
+        nav ul {
+          gap: 20px;
+        }
+        nav a {
+          font-size: 0.78rem;
+          letter-spacing: 0.08em;
+        }
+      }
+      nav a {
+        font-size: 0.85rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        position: relative;
+        padding: 8px 0;
+        transition:
+          opacity 0.4s,
+          color 0.4s;
+      }
+      nav a::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        width: 0;
+        height: 1px;
+        background: var(--brass-2);
+        transform: translateX(-50%);
+        transition: width 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      nav a:hover::after,
+      nav a.active::after {
+        width: 100%;
+      }
+      nav a:hover {
+        color: var(--brass-2);
+      }
+      nav ul:hover a:not(:hover) {
+        opacity: 0.5;
+      } /* other links dim while hovering one */
+
+      /* Right side: Book Now + hamburger */
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .burger {
+        display: none;
+        width: 44px;
+        height: 44px;
+        background: none;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+      }
+      .burger span {
+        width: 20px;
+        height: 1.5px;
+        background: #fff;
+        transition: 0.3s;
+      }
+      .burger {
+        transition: 0.3s;
+      }
+      .burger:hover {
+        background: var(--brass);
+        border-color: var(--brass);
+      }
+      .burger span:nth-child(2) {
+        width: 12px;
+      }
+      .burger:hover span:nth-child(2) {
+        width: 20px;
+      }
+
+      /* Mobile drawer (slides in from the right) */
+      .drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100%;
+        width: min(320px, 82%);
+        background: var(--ink);
+        color: #fff;
+        z-index: 70;
+        padding: 90px 34px 40px;
+        transform: translateX(100%);
+        transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .drawer.open {
+        transform: none;
+      }
+      .drawer ul {
+        list-style: none;
+      }
+      .drawer li {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .drawer a {
+        display: block;
+        padding: 18px 0;
+        font-family: var(--serif);
+        font-size: 1.6rem;
+      }
+      .drawer .close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 44px;
+        height: 44px;
+        background: none;
+        border: 0;
+        color: #fff;
+        font-size: 2rem;
+        cursor: pointer;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        pointer-events: none;
+        transition: 0.4s;
+        z-index: 60;
+      }
+      .overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* ==========================================================
+   9. FOOTER
+   ========================================================== */
+      footer {
+        background: var(--ink);
+        color: rgba(255, 255, 255, 0.72);
+        padding: 80px 0 30px;
+        font-size: 0.92rem;
+      }
+      .fgrid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+        gap: 50px;
+        padding-bottom: 50px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      footer h4 {
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: 1.3rem;
+        color: #fff;
+        margin-bottom: 16px;
+      }
+      footer .logo {
+        color: #fff;
+        margin-bottom: 16px;
+      }
+      footer ul {
+        list-style: none;
+      }
+      footer li {
+        margin-bottom: 8px;
+      }
+      footer a {
+        transition:
+          color 0.3s,
+          padding-left 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      footer a:hover {
+        color: var(--brass-2);
+      }
+      footer li a:hover {
+        padding-left: 10px;
+      }
+      .copy {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 26px;
+        font-size: 0.82rem;
+      }
+
+      /* ==========================================================
+   10. SCROLL ANIMATION (elements fade up when they enter view)
+   ========================================================== */
+      .reveal {
+        opacity: 0;
+        transform: translateY(34px);
+        transition:
+          opacity 1s,
+          transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .reveal.in {
+        opacity: 1;
+        transform: none;
+      }
+      .d1 {
+        transition-delay: 0.15s;
+      }
+      .d2 {
+        transition-delay: 0.3s;
+      }
+      /* Photo wipe: image is uncovered from top to bottom while it settles */
+      .ph.wipe {
+        clip-path: inset(0 0 100% 0);
+        transition: clip-path 1.4s cubic-bezier(0.7, 0, 0.2, 1);
+      }
+      .ph.wipe.in {
+        clip-path: inset(0);
+      }
+      .ph.wipe img {
+        transform: scale(1.3);
+      }
+      .ph.wipe.in img {
+        transform: none;
+      }
+      /* Section headings get a brass line that draws itself */
+      .head h2::after {
+        content: "";
+        display: block;
+        width: 0;
+        height: 1px;
+        background: var(--brass);
+        margin: 22px auto 0;
+        transition: width 1.2s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .head.in h2::after {
+        width: 70px;
+      }
+      /* Drawer links slide in one after another */
+      .drawer li {
+        opacity: 0;
+        transform: translateX(30px);
+        transition:
+          opacity 0.6s,
+          transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .drawer.open li {
+        opacity: 1;
+        transform: none;
+        transition-delay: calc(0.2s + var(--i, 0) * 0.08s);
+      }
+
+      /* ==========================================================
+   11. RESPONSIVE
+   ========================================================== */
+      @media (max-width: 960px) {
+        nav {
+          display: none;
+        } /* desktop nav hidden — drawer takes over */
+        .burger {
+          display: flex;
+        }
+        section {
+          padding: 80px 0;
+        }
+        .fgrid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 520px) {
+        .logo {
+          font-size: 1.35rem;
+        }
+        .btn {
+          padding: 11px 18px;
+          font-size: 0.74rem;
+        }
+        .fgrid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+        .reveal {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* ==========================================================
+   ROOMS PAGE — banner
+   ========================================================== */
+      @keyframes zoom {
+        from {
+          transform: scale(1.16);
+        }
+        to {
+          transform: scale(1);
+        }
+      }
+      @keyframes up {
+        to {
+          transform: none;
+        }
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .btn-white {
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        color: #fff;
+      }
+      .btn-white::before {
+        background: #fff;
+      }
+      .btn-white:hover {
+        color: var(--ink);
+      }
+      .page-hero {
+        position: relative;
+        min-height: 62vh;
+        display: flex;
+        align-items: flex-end;
+        padding: 0;
+        color: #fff;
+        background: var(--ink);
+        overflow: hidden;
+      }
+      .page-hero .bg {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, #1b4039, #12302b);
+      }
+      .page-hero .bg img {
+        animation: zoom 22s ease-out both;
+      }
+      .page-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(
+            90deg,
+            rgba(10, 26, 23, 0.75),
+            rgba(10, 26, 23, 0.2) 70%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(10, 26, 23, 0.45),
+            transparent 35%,
+            rgba(10, 26, 23, 0.45)
+          );
+      }
+      .page-hero .wrap {
+        position: relative;
+        z-index: 2;
+        padding: 160px 0 70px;
+      }
+      .page-hero h1 {
+        font-size: clamp(2.6rem, 7.5vw, 6rem);
+        font-weight: 400;
+      }
+      .page-hero h1 .w {
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: top;
+        padding: 0 0.1em 0.14em;
+      }
+      .page-hero h1 .w i {
+        display: inline-block;
+        font-style: normal;
+        transform: translateY(115%);
+        animation: up 1.5s 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+      }
+      .page-hero p {
+        margin-top: 14px;
+        font-size: 1.15rem;
+        max-width: 34ch;
+        color: rgba(255, 255, 255, 0.85);
+        opacity: 0;
+        animation: fade 1.2s 1s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+      }
+
+      /* Closing band */
+      .band {
+        background: var(--ink);
+        color: #fff;
+        text-align: center;
+        padding: 100px 0;
+      }
+      .band h2 {
+        font-size: clamp(2rem, 4vw, 3rem);
+        margin-bottom: 14px;
+      }
+      .band p {
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 30px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .page-hero h1 .w i {
+          transform: none;
+        }
+        .page-hero p {
+          opacity: 1;
+        }
+      }
+
+      /* ==========================================================
+   POOL PAGE (no buttons on this page)
+   ========================================================== */
+      .tint {
+        background: var(--stone);
+      }
+      .head {
+        text-align: center;
+        margin-bottom: 60px;
+      }
+      .head h2 {
+        font-size: clamp(2.1rem, 4vw, 3.2rem);
+      }
+      .head p {
+        color: var(--muted);
+        margin-top: 10px;
+      }
+
+      /* Intro */
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 90px;
+        align-items: center;
+      }
+      .split .ph {
+        aspect-ratio: 5/4;
+      }
+      .split h2 {
+        font-size: clamp(2.2rem, 4vw, 3.3rem);
+        margin-bottom: 18px;
+      }
+      .split p {
+        color: var(--muted);
+        max-width: 46ch;
+      }
+      .facts {
+        list-style: none;
+        margin-top: 28px;
+        border-top: 1px solid rgba(18, 48, 43, 0.16);
+      }
+      .facts li {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 13px 0;
+        border-bottom: 1px solid rgba(18, 48, 43, 0.1);
+        font-size: 0.95rem;
+        transition: padding 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .facts li:hover {
+        padding-left: 12px;
+      }
+      .facts li span:last-child {
+        font-family: var(--serif);
+        font-size: 1.2rem;
+        color: var(--ink);
+        text-align: right;
+      }
+
+      /* Gallery (click a photo to enlarge) */
+      .gal {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-auto-rows: 230px;
+        grid-auto-flow: dense;
+        gap: 12px;
+      }
+      .gal .ph {
+        cursor: zoom-in;
+      }
+      .gal .g1 {
+        grid-column: span 2;
+        grid-row: span 2;
+      }
+      .gal .g7 {
+        grid-column: span 2;
+      }
+      .gal .ph.wipe {
+        transition:
+          clip-path 1.4s cubic-bezier(0.7, 0, 0.2, 1),
+          opacity 0.5s;
+      }
+      .gal .ph::before {
+        content: "Photo " attr(data-n);
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-family: var(--serif);
+        font-size: 1.3rem;
+        color: rgba(18, 48, 43, 0.35);
+      }
+      .gal .ph img {
+        position: relative;
+        z-index: 1;
+        transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .gal .ph:hover img {
+        transform: scale(1.1);
+      }
+      .gal:hover .ph:not(:hover) {
+        opacity: 0.55;
+      }
+      .gal .ph::after {
+        content: "+";
+        position: absolute;
+        z-index: 2;
+        left: 50%;
+        top: 50%;
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border: 1px solid #fff;
+        color: #fff;
+        font-size: 1.5rem;
+        font-weight: 200;
+        background: rgba(18, 48, 43, 0.35);
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.7);
+        transition: 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .gal .ph:hover::after {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+      }
+
+      /* Day / evening comparison slider */
+      .compare {
+        position: relative;
+        aspect-ratio: 16/9;
+        --pos: 50%;
+        overflow: hidden;
+        user-select: none;
+        background: linear-gradient(135deg, #d8d1c3, #bfb7a6);
+      }
+      .cmp-img {
+        position: absolute;
+        inset: 0;
+      }
+      .cmp-img.over {
+        clip-path: inset(0 0 0 var(--pos));
+      }
+      .cmp-img::before {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-family: var(--serif);
+        font-size: 1.6rem;
+        color: rgba(18, 48, 43, 0.35);
+      }
+      .cmp-img.base::before {
+        content: "Day photo";
+      }
+      .cmp-img.over::before {
+        content: "Evening photo";
+        background: linear-gradient(135deg, #2a4f47, #1b3b35);
+        color: rgba(255, 255, 255, 0.35);
+      }
+      .cmp-img img {
+        position: relative;
+        z-index: 1;
+      }
+      .cmp-line {
+        position: absolute;
+        z-index: 3;
+        top: 0;
+        bottom: 0;
+        left: var(--pos);
+        width: 2px;
+        background: #fff;
+        transform: translateX(-1px);
+        pointer-events: none;
+      }
+      .cmp-line::after {
+        content: "\2039  \203A";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 56px;
+        height: 56px;
+        display: grid;
+        place-items: center;
+        transform: translate(-50%, -50%);
+        background: var(--brass);
+        color: #fff;
+        font-size: 1.3rem;
+        letter-spacing: 0.2em;
+        white-space: pre;
+        transition: background 0.4s;
+      }
+      .compare:hover .cmp-line::after {
+        background: var(--ink);
+      }
+      .cmp-label {
+        position: absolute;
+        z-index: 3;
+        bottom: 20px;
+        padding: 8px 16px;
+        background: rgba(18, 48, 43, 0.85);
+        color: #fff;
+        font-size: 0.75rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        pointer-events: none;
+      }
+      .cmp-label.l {
+        left: 20px;
+      }
+      .cmp-label.r {
+        right: 20px;
+      }
+      .compare input {
+        position: absolute;
+        z-index: 4;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: ew-resize;
+        touch-action: pan-y;
+      }
+
+      /* Details band */
+      .hours {
+        background: var(--ink);
+        color: #fff;
+      }
+      .hgrid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .hgrid div {
+        background: var(--ink);
+        padding: 46px 24px;
+        text-align: center;
+        transition: background 0.5s;
+      }
+      .hgrid div:hover {
+        background: var(--ink-2);
+      }
+      .hgrid b {
+        display: block;
+        font-family: var(--serif);
+        font-weight: 500;
+        font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+        line-height: 1.15;
+        color: var(--brass-2);
+        margin-bottom: 8px;
+      }
+      .hgrid span {
+        font-size: 0.78rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      /* Lightbox */
+      .lb {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        display: grid;
+        place-content: center;
+        background: rgba(10, 26, 23, 0.94);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s;
+      }
+      .lb.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .lb-stage {
+        position: relative;
+        width: min(1000px, 90vw);
+        aspect-ratio: 3/2;
+        background: linear-gradient(135deg, #2a4f47, #1b3b35);
+        transform: scale(0.96);
+        transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .lb.open .lb-stage {
+        transform: none;
+      }
+      .lb-stage::before {
+        content: "Photo";
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-family: var(--serif);
+        font-size: 1.6rem;
+        color: rgba(255, 255, 255, 0.35);
+      }
+      .lb-stage img {
+        position: relative;
+        z-index: 1;
+      }
+      .lb-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        color: #fff;
+        font-size: 0.8rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .lb-btns {
+        display: flex;
+        gap: 2px;
+      }
+      .lb-btns button,
+      .lb-x {
+        width: 52px;
+        height: 52px;
+        border: 0;
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition: background 0.4s;
+      }
+      .lb-btns button:hover,
+      .lb-x:hover {
+        background: var(--brass);
+      }
+      .lb-btns .prev .arr {
+        transform: scaleX(-1);
+      }
+      .lb-x {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+        font-size: 1.8rem;
+      }
+
+      @media (max-width: 960px) {
+        .split {
+          grid-template-columns: 1fr;
+          gap: 44px;
+        }
+        .hgrid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .gal {
+          grid-template-columns: 1fr 1fr;
+          grid-auto-rows: 200px;
+        }
+        .gal .g1 {
+          grid-column: span 2;
+        }
+      }
+      @media (max-width: 520px) {
+        .gal {
+          gap: 8px;
+          grid-auto-rows: 150px;
+        }
+        .compare {
+          aspect-ratio: 4/3;
+        }
+        .cmp-line::after {
+          width: 46px;
+          height: 46px;
+        }
+        .lb-btns button,
+        .lb-x {
+          width: 46px;
+          height: 46px;
+        }
+      }
+
+      /* Day to night: the section stays pinned while you scroll, and the pool turns from day to night */
+      .daynight {
+        padding: 0;
+        height: 240vh;
+      }
+      .daynight .pin {
+        position: sticky;
+        top: 68px;
+        height: calc(100vh - 68px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .daynight .head {
+        margin-bottom: 28px;
+      }
+      .daynight .compare {
+        aspect-ratio: auto;
+        height: min(60vh, 620px);
+      }
+
+      /* Eight links: switch to the hamburger menu a little earlier */
+      @media (max-width: 1100px) {
+        nav {
+          display: none;
+        }
+        .burger {
+          display: flex;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress" id="bar"></div>
+    <!-- scroll progress line -->
+
+    <!-- ================= HEADER ================= -->
+    <header id="top">
+      <div class="wrap bar">
+        <!-- Logo + hotel name (far left) -->
+        <a href="index.html" class="logo">
+          <span class="mark ph"
+            ><img
+              src="/Atimonan Grace Resort Badge.png"
+              alt="Grace Resort logo"
+          /></span>
+          <!-- ADD LOGO HERE -->
+          Grace Resort
+        </a>
+
+        <!-- Desktop navigation (each link is its own page) -->
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="rooms.html">Rooms</a></li>
+            <li><a href="accommodation.html">Accommodation</a></li>
+            <li><a href="pool.html" class="active">Pool</a></li>
+            <li><a href="events.html">Events</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="location.html">Location</a></li>
+          </ul>
+        </nav>
+
+        <!-- Right side: hamburger on mobile (no Book Now on this page) -->
+        <div class="actions">
+          <button class="burger" id="openMenu" aria-label="Open menu">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= MOBILE DRAWER ================= -->
+    <div class="overlay" id="overlay"></div>
+    <aside class="drawer" id="drawer" aria-label="Mobile menu">
+      <button class="close" id="closeMenu" aria-label="Close menu">
+        &times;
+      </button>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="rooms.html">Rooms</a></li>
+        <li><a href="accommodation.html">Accommodation</a></li>
+        <li><a href="pool.html">Pool</a></li>
+        <li><a href="events.html">Events</a></li>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="location.html">Location</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <!-- ================= PAGE BANNER (title only) ================= -->
+      <section class="page-hero">
+        <div class="bg"><img src="/pool/pool.jpg" alt="Pool banner" /></div>
+        <!-- ADD IMAGE: banner photo (whole pool) -->
+        <div class="wrap">
+          <h1>
+            <span class="w"><i>Pool</i></span>
+          </h1>
+          <p>Clear water, quiet loungers, and the garden around it.</p>
+        </div>
+      </section>
+
+      <!-- ================= INTRO ================= -->
+      <section>
+        <div class="wrap split">
+          <div class="pic">
+            <div class="ph">
+              <img src="/pool/download (2).jpg" alt="Swimming pool" />
+            </div>
+          </div>
+          <!-- ADD IMAGE: pool, wide view -->
+          <div class="reveal">
+            <h2>A calm place to swim.</h2>
+            <p>
+              A clean, simple pool set in the garden, with shaded loungers on
+              every side. Swim a few laps in the morning, or float through the
+              afternoon.
+            </p>
+            <ul class="facts">
+              <li><span>Size</span><span>15 m by 6 m</span></li>
+              <li><span>Depth</span><span>1.2 m to 1.8 m</span></li>
+              <li><span>Open</span><span>7:00 AM to 8:00 PM</span></li>
+              <li><span>Towels</span><span>Free for guests</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= GALLERY (click to enlarge) ================= -->
+      <section class="tint">
+        <div class="wrap">
+          <div class="head reveal">
+            <h2>Around the pool</h2>
+            <p>Click any photo to see it larger.</p>
+          </div>
+          <div class="gal">
+            <div class="ph g1" data-n="1">
+              <img src="/pool/222294931587565740.jpg" alt="Pool photo 1" />
+            </div>
+            <!-- ADD IMAGE: pool photo 1 -->
+            <div class="ph g2" data-n="2">
+              <img
+                src="/pool/5 Pool Landscaping Ideas for a Stunning Backyard___.jpg"
+                alt="Pool photo 2"
+              />
+            </div>
+            <!-- ADD IMAGE: pool photo 2 -->
+            <div class="ph g3" data-n="3">
+              <img src="/pool/774337729711007235.jpg" alt="Pool photo 3" />
+            </div>
+            <!-- ADD IMAGE: pool photo 3 -->
+            <div class="ph g4" data-n="4">
+              <img src="/pool/826903181601625634.jpg" alt="Pool photo 4" />
+            </div>
+            <!-- ADD IMAGE: pool photo 4 -->
+            <div class="ph g5" data-n="5">
+              <img src="/pool/828099450284735523.jpg" alt="Pool photo 5" />
+            </div>
+            <!-- ADD IMAGE: pool photo 5 -->
+            <div class="ph g6" data-n="6">
+              <img
+                src="/pool/A quiet appreciation for the horizontal frame… (1).jpg"
+                alt="Pool photo 6"
+              />
+            </div>
+            <!-- ADD IMAGE: pool photo 6 -->
+            <div class="ph g7" data-n="7">
+              <img
+                src="/pool/Piscine verte en été _ 6 techniques secrètes de pro pour une eau cristalline même à 35°C.jpg"
+                alt="Pool photo 7"
+              />
+            </div>
+            <!-- ADD IMAGE: pool photo 7 -->
+            <div class="ph g8" data-n="8">
+              <img
+                src="/pool/Piscina porcelanico josenrique.jpg"
+                alt="Pool photo 8"
+              />
+            </div>
+            <!-- ADD IMAGE: pool photo 8 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= DETAILS ================= -->
+      <section class="hours">
+        <div class="wrap">
+          <div class="hgrid reveal">
+            <div><b>Loungers</b><span>Shaded and open</span></div>
+            <div><b>Showers</b><span>Beside the pool</span></div>
+            <div><b>Drinks</b><span>Served poolside</span></div>
+            <div><b>Children</b><span>With an adult</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer>
+      <div class="wrap">
+        <div class="fgrid">
+          <div>
+            <a href="index.html" class="logo"
+              ><span class="mark ph"
+                ><img
+                  src="/Atimonan Grace Resort Badge.png"
+                  alt="Grace Resort logo" /></span
+              >Grace Resort</a
+            >
+            <!-- ADD LOGO HERE -->
+            <p>Rest, composed.</p>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <ul>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="rooms.html">Rooms</a></li>
+              <li><a href="accommodation.html">Accommodation</a></li>
+              <li><a href="pool.html">Pool</a></li>
+              <li><a href="events.html">Events</a></li>
+              <li><a href="about.html">About Us</a></li>
+              <li><a href="location.html">Location</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <ul>
+              <li>Your street address</li>
+              <li>Your city, country</li>
+              <li><a href="tel:">+00 000 000 0000</a></li>
+              <li><a href="mailto:">hello@graceresort.com</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Follow</h4>
+            <ul>
+              <li><a href="#">Facebook</a></li>
+              <li><a href="#">Instagram</a></li>
+              <li><a href="#">Tripadvisor</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="copy">
+          <span>&copy; 2026 Grace Resort. All rights reserved.</span>
+          <span
+            ><a href="#">Policy</a> &nbsp;|&nbsp; <a href="#">Terms</a></span
+          >
+        </div>
+      </div>
+    </footer>
+
+    <!-- ================= LIGHTBOX ================= -->
+    <div class="lb" id="lb" aria-label="Photo viewer">
+      <button class="lb-x" aria-label="Close">&times;</button>
+      <div>
+        <div class="lb-stage"><img src="" alt="" /></div>
+        <div class="lb-bar">
+          <span id="lbCap"></span>
+          <div class="lb-btns">
+            <button class="prev" aria-label="Previous photo">
+              <i class="arr"></i>
+            </button>
+            <button class="next" aria-label="Next photo">
+              <i class="arr"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SCRIPTS ================= -->
+    <script>
+      // Header turns solid after scrolling + scroll progress line
+      const header = document.querySelector("header"),
+        bar = document.getElementById("bar");
+      const onScroll = () => {
+        const y = scrollY,
+          max = document.documentElement.scrollHeight - innerHeight;
+        header.classList.toggle("scrolled", y > 40);
+        bar.style.transform = "scaleX(" + (max > 0 ? y / max : 0) + ")";
+      };
+      onScroll();
+      addEventListener("scroll", onScroll, { passive: true });
+
+      // Mobile drawer open / close
+      const drawer = document.getElementById("drawer"),
+        overlay = document.getElementById("overlay");
+      const toggle = (open) => {
+        drawer.classList.toggle("open", open);
+        overlay.classList.toggle("show", open);
+      };
+      document.getElementById("openMenu").onclick = () => toggle(true);
+      document.getElementById("closeMenu").onclick = () => toggle(false);
+      overlay.onclick = () => toggle(false);
+      drawer
+        .querySelectorAll("a")
+        .forEach((a) => (a.onclick = () => toggle(false)));
+      drawer
+        .querySelectorAll("li")
+        .forEach((li, i) => li.style.setProperty("--i", i));
+
+      // Scroll animation: reveal elements as they enter the screen
+      const io = new IntersectionObserver(
+        (es) =>
+          es.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("in");
+              io.unobserve(e.target);
+            }
+          }),
+        { threshold: 0.15 },
+      );
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+      // Photo wipe trigger: watch the photo's parent (the photo itself is clipped, so it can't report when it is on screen)
+      const wipeIO = new IntersectionObserver(
+        (es) =>
+          es.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target
+                .querySelectorAll(":scope > .wipe")
+                .forEach((p) => p.classList.add("in"));
+              wipeIO.unobserve(e.target);
+            }
+          }),
+        { threshold: 0.15 },
+      );
+      document.querySelectorAll(".split .ph, .gal .ph").forEach((el) => {
+        el.classList.add("wipe");
+        wipeIO.observe(el.parentElement);
+      });
+
+      // Day to night: scrolling through this section turns the pool from day to night (you can also drag the line)
+      const sec = document.getElementById("daynight"),
+        cmp = document.getElementById("cmp"),
+        range = cmp.querySelector("input");
+      const dayNight = () => {
+        const top = 68,
+          r = sec.getBoundingClientRect();
+        const p = Math.min(
+          Math.max((top - r.top) / (sec.offsetHeight - (innerHeight - top)), 0),
+          1,
+        );
+        const pos = 100 - p * 100; // 100 = all day, 0 = all night
+        cmp.style.setProperty("--pos", pos + "%");
+        range.value = pos;
+      };
+      dayNight();
+      addEventListener("scroll", dayNight, { passive: true });
+      addEventListener("resize", dayNight);
+      range.addEventListener("input", () =>
+        cmp.style.setProperty("--pos", range.value + "%"),
+      );
+
+      // Lightbox: click a photo to enlarge it, then browse with the arrows or the keyboard
+      const lb = document.getElementById("lb"),
+        lbImg = lb.querySelector("img"),
+        lbCap = document.getElementById("lbCap");
+      const photos = [...document.querySelectorAll(".gal .ph")];
+      let cur = 0;
+      const show = (i) => {
+        cur = (i + photos.length) % photos.length;
+        const im = photos[cur].querySelector("img");
+        lbImg.src = im.getAttribute("src") || "";
+        lbImg.alt = im.alt;
+        lbCap.textContent = "Pool  " + (cur + 1) + " / " + photos.length;
+      };
+      const closeLb = () => lb.classList.remove("open");
+      photos.forEach(
+        (p, i) =>
+          (p.onclick = () => {
+            show(i);
+            lb.classList.add("open");
+          }),
+      );
+      lb.querySelector(".next").onclick = () => show(cur + 1);
+      lb.querySelector(".prev").onclick = () => show(cur - 1);
+      lb.querySelector(".lb-x").onclick = closeLb;
+      lb.onclick = (e) => {
+        if (e.target === lb) closeLb();
+      };
+      addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          toggle(false);
+          closeLb();
+        }
+        if (lb.classList.contains("open")) {
+          if (e.key === "ArrowRight") show(cur + 1);
+          if (e.key === "ArrowLeft") show(cur - 1);
+        }
+      });
+    </script>
+  </body>
+</html>
